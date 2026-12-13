@@ -1,5 +1,5 @@
-
 from django.contrib import admin
+
 from .models import (
     Animal,
     Feed,
@@ -7,7 +7,21 @@ from .models import (
     MilkRecord,
     Reproduction,
     WeightRecord,
+    Ration,
+    RationItem,
 )
+
+
+class RationItemInline(admin.TabularInline):
+    model = RationItem
+    extra = 1
+
+
+@admin.register(Ration)
+class RationAdmin(admin.ModelAdmin):
+    list_display = ('name', 'created_at')
+    search_fields = ('name', 'description')
+    inlines = [RationItemInline]
 
 
 admin.site.register(Animal)

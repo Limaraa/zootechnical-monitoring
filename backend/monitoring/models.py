@@ -22,6 +22,47 @@ class Feed(models.Model):
         return self.name
 
 
+class Ration(models.Model):
+    name = models.CharField(max_length=150, unique=True)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class RationItem(models.Model):
+    ration = models.ForeignKey(
+        Ration,
+        on_delete=models.CASCADE,
+        related_name='items'
+    )
+    feed = models.ForeignKey(
+        Feed,
+        on_delete=models.PROTECT,
+        related_name='ration_items'
+    )
+    quantity = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['ration', 'feed'],
+                name='unique_feed_in_ration'
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0),
+                name='ration_item_quantity_positive'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.ration} — {self.feed}'
+
+
 class Feeding(models.Model):
     animal = models.ForeignKey(
         Animal,
@@ -58,12 +99,16 @@ class MilkRecord(models.Model):
     morning_yield = models.DecimalField(max_digits=10, decimal_places=2)
     evening_yield = models.DecimalField(max_digits=10, decimal_places=2)
     fat_percentage = models.DecimalField(
-        max_digits=5, decimal_places=2,
-        null=True, blank=True
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True
     )
     protein_percentage = models.DecimalField(
-        max_digits=5, decimal_places=2,
-        null=True, blank=True
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True
     )
 
     class Meta:
@@ -82,12 +127,12 @@ class MilkRecord(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(fat_percentage__isnull=True) |
-                          (Q(fat_percentage__gte=0) & Q(fat_percentage__lte=100)),
+                (Q(fat_percentage__gte=0) & Q(fat_percentage__lte=100)),
                 name='milk_fat_percentage_valid'
             ),
             models.CheckConstraint(
                 condition=Q(protein_percentage__isnull=True) |
-                          (Q(protein_percentage__gte=0) & Q(protein_percentage__lte=100)),
+                (Q(protein_percentage__gte=0) & Q(protein_percentage__lte=100)),
                 name='milk_protein_percentage_valid'
             ),
         ]

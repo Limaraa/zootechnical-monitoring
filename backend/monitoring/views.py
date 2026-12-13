@@ -8,6 +8,7 @@ from .models import (
     MilkRecord,
     Reproduction,
     WeightRecord,
+    Ration,
 )
 
 from .serializers import (
@@ -17,6 +18,7 @@ from .serializers import (
     MilkRecordSerializer,
     ReproductionSerializer,
     WeightRecordSerializer,
+    RationSerializer,
 )
 
 from .permissions import RoleBasedPermission
@@ -57,6 +59,13 @@ class FeedingViewSet(BaseModelViewSet):
     serializer_class = FeedingSerializer
     search_fields = ['animal__ear_tag', 'feed__name']
     ordering_fields = ['feeding_date', 'quantity']
+
+
+class RationViewSet(BaseModelViewSet):
+    queryset = Ration.objects.prefetch_related('items__feed').all()
+    serializer_class = RationSerializer
+    search_fields = ['name', 'description', 'items__feed__name']
+    ordering_fields = ['name', 'created_at']
 
 
 class MilkRecordViewSet(BaseModelViewSet):
