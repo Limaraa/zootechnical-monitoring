@@ -1,217 +1,172 @@
-
-import { useEffect, useState } from 'react'
+import React from 'react'
 import './App.css'
 
-const API_URL = 'http://127.0.0.1:8000/api/'
+import { sections, columns } from './constants/appConstants'
 
-const sections = [
-  { id: 'animals', title: 'Животные', icon: '🐄' },
-  { id: 'feeds', title: 'Корма', icon: '🌾' },
-  { id: 'feedings', title: 'Кормление', icon: '🥣' },
-  { id: 'milk-records', title: 'Удои молока', icon: '🥛' },
-  { id: 'reproduction', title: 'Воспроизводство', icon: '🐮' },
-  { id: 'weight-records', title: 'Взвешивание', icon: '⚖️' },
-]
+import { useAuth } from './hooks/useAuth'
+import { useRecords } from './hooks/useRecords'
+import { useRecordForms } from './hooks/useRecordForms'
+import { useRecordActions } from './hooks/useRecordActions'
 
-const columns = {
-  animals: [
-    ['ear_tag', 'Инвентарный номер'],
-    ['name', 'Кличка'],
-    ['breed', 'Порода'],
-    ['birth_date', 'Дата рождения'],
-    ['sex', 'Пол'],
-    ['status', 'Статус'],
-  ],
-  feeds: [
-    ['id', 'ID'],
-    ['name', 'Название'],
-    ['feed_type', 'Тип корма'],
-  ],
-  feedings: [
-    ['id', 'ID'],
-    ['animal', 'Животное'],
-    ['feed', 'Корм'],
-    ['quantity', 'Количество, кг'],
-    ['feeding_date', 'Дата кормления'],
-  ],
-  'milk-records': [
-    ['id', 'ID'],
-    ['animal', 'Животное'],
-    ['record_date', 'Дата'],
-    ['morning_yield', 'Утренний удой, л'],
-    ['evening_yield', 'Вечерний удой, л'],
-    ['daily_yield', 'Удой за день, л'],
-  ],
-  reproduction: [
-    ['id', 'ID'],
-    ['animal', 'Животное'],
-    ['event_type', 'Событие'],
-    ['event_date', 'Дата'],
-    ['result', 'Результат'],
-  ],
-  'weight-records': [
-    ['id', 'ID'],
-    ['animal', 'Животное'],
-    ['weight_date', 'Дата'],
-    ['weight', 'Вес, кг'],
-  ],
-}
+import LoginPage from './components/LoginPage'
+import Sidebar from './components/Sidebar'
+import DataTable from './components/DataTable'
+
+import AnimalForm from './components/AnimalForm'
+import FeedForm from './components/FeedForm'
+import FeedingForm from './components/FeedingForm'
+import MilkRecordForm from './components/MilkRecordForm'
+import ReproductionForm from './components/ReproductionForm'
+import WeightRecordForm from './components/WeightRecordForm'
+import RationForm from './components/RationForm'
 
 function App() {
-  const [token, setToken] = useState('')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [activeSection, setActiveSection] = useState('animals')
-  const [records, setRecords] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [loginError, setLoginError] = useState('')
+  const auth = useAuth()
+
+  const [activeSection, setActiveSection] = React.useState('animals')
+  const [success, setSuccess] = React.useState('')
+  const [errorMessage, setErrorMessage] = React.useState('')
+  const [saving, setSaving] = React.useState(false)
+
+  const recordsData = useRecords(auth.token, activeSection)
+  const forms = useRecordForms(activeSection, setSuccess)
+
+  const actions = useRecordActions({
+    token: auth.token,
+    editingId: forms.editingId,
+    animalForm: forms.animalForm,
+    feedForm: forms.feedForm,
+    feedingForm: forms.feedingForm,
+    milkRecordForm: forms.milkRecordForm,
+    reproductionForm: forms.reproductionForm,
+    weightRecordForm: forms.weightRecordForm,
+    rationForm: forms.rationForm,
+    closeForm: forms.closeForm,
+    loadRecords: recordsData.loadRecords,
+    setFormError: forms.setFormError,
+    setError: setErrorMessage,
+    setSuccess,
+    setSaving,
+  })
 
   const currentSection = sections.find(
     (section) => section.id === activeSection
   )
 
-  async function handleLogin(event) {
-    event.preventDefault()
-    setLoginError('')
-
-    try {
-      const response = await fetch(`${API_URL}auth/token/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error('Проверьте логин и пароль.')
-      }
-
-      setToken(data.token)
-      setPassword('')
-    } catch (err) {
-      setLoginError(err.message)
-    }
-  }
-
-  useEffect(() => {
-    if (!token) return
-
-    async function loadRecords() {
-      setLoading(true)
-      setError('')
-
-      try {
-        const response = await fetch(`${API_URL}${activeSection}/`, {
-          headers: { Authorization: `Token ${token}` },
-        })
-
-        if (!response.ok) {
-          throw new Error(`Ошибка загрузки данных: ${response.status}`)
-        }
-
-        const data = await response.json()
-        setRecords(Array.isArray(data) ? data : data.results || [])
-      } catch (err) {
-        setError(err.message)
-        setRecords([])
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadRecords()
-  }, [token, activeSection])
-
   function logout() {
-    setToken('')
-    setRecords([])
-    setUsername('')
+    auth.logout()
+    recordsData.setRecords([])
+    recordsData.setAnimals([])
+    recordsData.setFeeds([])
     setActiveSection('animals')
+    forms.closeForm()
+    setSuccess('')
+    setErrorMessage('')
   }
 
-  if (!token) {
-    return (
-      <main className="login-page">
-        <form className="login-card" onSubmit={handleLogin}>
-          <div className="login-logo">🐄</div>
-          <h1>ЗооМониторинг</h1>
-          <p>Информационная система мониторинга зоотехнических показателей</p>
-
-          <label htmlFor="username">Имя пользователя</label>
-          <input
-            id="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder="Введите логин"
-            required
-          />
-
-          <label htmlFor="password">Пароль</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="Введите пароль"
-            required
-          />
-
-          {loginError && <div className="error-message">{loginError}</div>}
-
-          <button className="login-button" type="submit">
-            Войти в систему
-          </button>
-          <span className="login-note">Авторизация через Django REST API</span>
-        </form>
-      </main>
+  function getAnimalLabel(animalId) {
+    const animal = recordsData.animals.find(
+      (item) => item.id === Number(animalId)
     )
+
+    if (!animal) return `Животное №${animalId}`
+
+    return animal.name
+      ? `${animal.ear_tag} - ${animal.name}`
+      : animal.ear_tag
+  }
+
+  function getFeedLabel(feedId) {
+    const feed = recordsData.feeds.find(
+      (item) => item.id === Number(feedId)
+    )
+
+    return feed ? feed.name : `Корм №${feedId}`
+  }
+
+  function getCellValue(record, key) {
+    const value = record[key]
+
+    if (value === null || value === undefined || value === '') {
+      return '-'
+    }
+
+    if (
+      ['feedings', 'milk-records', 'reproduction', 'weight-records'].includes(activeSection) &&
+      key === 'animal'
+    ) {
+      return getAnimalLabel(
+        typeof value === 'object' ? value.id : value
+      )
+    }
+
+    if (activeSection === 'feedings' && key === 'feed') {
+      return getFeedLabel(
+        typeof value === 'object' ? value.id : value
+      )
+    }
+
+    if (activeSection === 'reproduction' && key === 'event_type') {
+      return {
+        insemination: 'Осеменение',
+        calving: 'Отёл',
+      }[value] || value
+    }
+
+    if (typeof value === 'object') {
+      return value.name || value.ear_tag || value.id
+    }
+
+    return String(value)
+  }
+
+  if (!auth.token) {
+    return (
+      <LoginPage
+        username={auth.username}
+        setUsername={auth.setUsername}
+        password={auth.password}
+        setPassword={auth.setPassword}
+        loginError={auth.loginError}
+        handleLogin={auth.handleLogin}
+      />
+    )
+  }
+
+  const addButtonTitles = {
+    animals: '+ Добавить животное',
+    feeds: '+ Добавить корм',
+    rations: '+ Добавить рацион',
+    feedings: '+ Добавить кормление',
+    'milk-records': '+ Добавить запись об удое',
+    reproduction: '+ Добавить запись о воспроизводстве',
+    'weight-records': '+ Добавить запись о взвешивании',
   }
 
   return (
     <div className="app-layout">
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="brand-icon">🐄</span>
-          <div>
-            <strong>ЗооМониторинг</strong>
-            <small>Система управления фермой</small>
-          </div>
-        </div>
-
-        <div className="menu-caption">МЕНЮ</div>
-
-        <nav className="navigation">
-          {sections.map((section) => (
-            <button
-              key={section.id}
-              className={`nav-item ${
-                activeSection === section.id ? 'active' : ''
-              }`}
-              onClick={() => setActiveSection(section.id)}
-            >
-              <span>{section.icon}</span>
-              {section.title}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="connection-status">
-            <span className="status-dot" />
-            Подключение к системе
-          </div>
-          <button className="logout-button" onClick={logout}>
-            Выйти из системы
-          </button>
-        </div>
-      </aside>
+      <Sidebar
+        sections={sections}
+        activeSection={activeSection}
+        setActiveSection={(section) => {
+          setActiveSection(section)
+          forms.closeForm()
+          setSuccess('')
+          setErrorMessage('')
+          recordsData.setError('')
+        }}
+        closeForm={forms.closeForm}
+        setSuccess={setSuccess}
+        setError={setErrorMessage}
+        logout={logout}
+      />
 
       <main className="main-content">
         <header className="topbar">
           <span>Мониторинг фермы</span>
-          <span className="user-label">Пользователь: {username}</span>
+          <span className="user-label">
+            Пользователь: {auth.username}
+          </span>
         </header>
 
         <section className="page-content">
@@ -223,8 +178,9 @@ function App() {
                 Просмотр и мониторинг зоотехнических показателей
               </p>
             </div>
+
             <div className="record-count">
-              <strong>{records.length}</strong>
+              <strong>{recordsData.records.length}</strong>
               <span>Записей</span>
             </div>
           </div>
@@ -235,48 +191,143 @@ function App() {
                 <h2>Список записей</h2>
                 <p>Данные загружаются из базы через API</p>
               </div>
+
+              {columns[activeSection] && (
+                <button
+                  className="login-button"
+                  type="button"
+                  onClick={forms.openCreateForm}
+                >
+                  {addButtonTitles[activeSection]}
+                </button>
+              )}
             </div>
 
-            {loading && <div className="empty-state">Загрузка данных...</div>}
+            {success && (
+              <div className="success-message">{success}</div>
+            )}
 
-            {error && <div className="error-message">{error}</div>}
-
-            {!loading && !error && records.length === 0 && (
-              <div className="empty-state">
-                <span>📋</span>
-                <strong>Записей пока нет</strong>
-                <p>Добавленные данные появятся в этом разделе.</p>
+            {(errorMessage || recordsData.error) && (
+              <div className="error-message">
+                {errorMessage || recordsData.error}
               </div>
             )}
 
-            {!loading && !error && records.length > 0 && (
-              <div className="table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      {columns[activeSection].map(([key, title]) => (
-                        <th key={key}>{title}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {records.map((record) => (
-                      <tr key={record.id}>
-                        {columns[activeSection].map(([key]) => (
-                          <td key={key}>
-                            {record[key] === null || record[key] === undefined
-                              ? '—'
-                              : typeof record[key] === 'object'
-                                ? record[key].name || record[key].ear_tag || record[key].id
-                                : String(record[key])}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {forms.showForm && activeSection === 'animals' && (
+              <AnimalForm
+                animalForm={forms.animalForm}
+                handleAnimalFormChange={forms.handleAnimalFormChange}
+                saveAnimal={actions.saveAnimal}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                closeForm={forms.closeForm}
+              />
             )}
+
+            {forms.showForm && activeSection === 'feeds' && (
+              <FeedForm
+                feedForm={forms.feedForm}
+                handleFeedFormChange={forms.handleFeedFormChange}
+                saveFeed={actions.saveFeed}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                closeForm={forms.closeForm}
+              />
+            )}
+
+            {forms.showForm && activeSection === 'rations' && (
+              <RationForm
+                rationForm={forms.rationForm}
+                feeds={recordsData.feeds}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                handleRationFormChange={forms.handleRationFormChange}
+                handleRationItemChange={forms.handleRationItemChange}
+                addRationItem={forms.addRationItem}
+                removeRationItem={forms.removeRationItem}
+                saveRation={actions.saveRation}
+                closeForm={forms.closeForm}
+              />
+            )}
+
+            {forms.showForm && activeSection === 'feedings' && (
+              <FeedingForm
+                feedingForm={forms.feedingForm}
+                animals={recordsData.animals}
+                feeds={recordsData.feeds}
+                handleFeedingFormChange={forms.handleFeedingFormChange}
+                saveFeeding={actions.saveFeeding}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                closeForm={forms.closeForm}
+              />
+            )}
+
+            {forms.showForm && activeSection === 'milk-records' && (
+              <MilkRecordForm
+                milkRecordForm={forms.milkRecordForm}
+                animals={recordsData.animals}
+                handleMilkRecordFormChange={forms.handleMilkRecordFormChange}
+                saveMilkRecord={actions.saveMilkRecord}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                closeForm={forms.closeForm}
+              />
+            )}
+
+            {forms.showForm && activeSection === 'reproduction' && (
+              <ReproductionForm
+                reproductionForm={forms.reproductionForm}
+                animals={recordsData.animals}
+                handleReproductionFormChange={forms.handleReproductionFormChange}
+                saveReproduction={actions.saveReproduction}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                closeForm={forms.closeForm}
+              />
+            )}
+
+            {forms.showForm && activeSection === 'weight-records' && (
+              <WeightRecordForm
+                weightRecordForm={forms.weightRecordForm}
+                animals={recordsData.animals}
+                handleWeightRecordFormChange={forms.handleWeightRecordFormChange}
+                saveWeightRecord={actions.saveWeightRecord}
+                editingId={forms.editingId}
+                formError={forms.formError}
+                saving={saving}
+                closeForm={forms.closeForm}
+              />
+            )}
+
+            <DataTable
+              activeSection={activeSection}
+              columns={columns}
+              records={recordsData.records}
+              loading={recordsData.loading}
+              error={errorMessage || recordsData.error}
+              getCellValue={getCellValue}
+              openEditAnimalForm={forms.openEditAnimalForm}
+              openEditFeedForm={forms.openEditFeedForm}
+              openEditFeedingForm={forms.openEditFeedingForm}
+              openEditMilkRecordForm={forms.openEditMilkRecordForm}
+              openEditReproductionForm={forms.openEditReproductionForm}
+              openEditWeightRecordForm={forms.openEditWeightRecordForm}
+              openEditRationForm={forms.openEditRationForm}
+              deleteAnimal={actions.deleteAnimal}
+              deleteFeed={actions.deleteFeed}
+              deleteFeeding={actions.deleteFeeding}
+              deleteMilkRecord={actions.deleteMilkRecord}
+              deleteReproduction={actions.deleteReproduction}
+              deleteWeightRecord={actions.deleteWeightRecord}
+              deleteRation={actions.deleteRation}
+            />
           </section>
         </section>
       </main>

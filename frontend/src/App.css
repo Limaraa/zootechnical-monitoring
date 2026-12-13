@@ -1,5 +1,8 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ==============================
+   ОСНОВНЫЕ НАСТРОЙКИ
+============================== */
 
 :root {
   font-family: 'Inter', Arial, sans-serif;
@@ -28,9 +31,12 @@ textarea {
 
 button {
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-/* Авторизация */
+/* ==============================
+   АВТОРИЗАЦИЯ
+============================== */
 
 .login-page {
   min-height: 100vh;
@@ -94,7 +100,7 @@ button {
 
 .login-button {
   margin-top: 12px;
-  padding: 14px;
+  padding: 13px 20px;
   color: white;
   background: #34794a;
   border: none;
@@ -113,7 +119,9 @@ button {
   margin-top: 6px;
 }
 
-/* Основная структура */
+/* ==============================
+   ОСНОВНАЯ СТРУКТУРА
+============================== */
 
 .app-layout {
   min-height: 100vh;
@@ -126,7 +134,7 @@ button {
   display: flex;
   flex-direction: column;
   padding: 25px 16px;
-  background: #ffffff;
+  background: white;
   border-right: 1px solid #e8eee9;
 }
 
@@ -187,7 +195,6 @@ button {
   border-radius: 9px;
   text-align: left;
   font-size: 13px;
-  transition: 0.2s;
 }
 
 .nav-item:hover {
@@ -231,6 +238,10 @@ button {
   font-size: 12px;
 }
 
+.logout-button:hover {
+  background: #f4e8e6;
+}
+
 .main-content {
   flex: 1;
   min-width: 0;
@@ -253,6 +264,10 @@ button {
   color: #34794a;
   font-weight: 600;
 }
+
+/* ==============================
+   ЗАГОЛОВКИ И СТРАНИЦЫ
+============================== */
 
 .page-content {
   width: 100%;
@@ -286,6 +301,7 @@ button {
   margin: 9px 0 0;
   color: #8a968d;
   font-size: 12px;
+  line-height: 1.6;
 }
 
 .record-count {
@@ -313,7 +329,9 @@ button {
   font-size: 10px;
 }
 
-/* Карточки и таблицы */
+/* ==============================
+   КАРТОЧКИ И ТАБЛИЦЫ
+============================== */
 
 .data-card {
   overflow: hidden;
@@ -325,17 +343,21 @@ button {
 .card-heading {
   padding: 22px 24px;
   border-bottom: 1px solid #edf1ed;
+  text-align: center;
 }
 
 .card-heading h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .card-heading p {
   margin: 6px 0 0;
   color: #98a39a;
   font-size: 11px;
+  text-align: center;
 }
 
 .empty-state {
@@ -364,6 +386,7 @@ button {
 }
 
 .table-wrapper {
+  width: 100%;
   overflow-x: auto;
 }
 
@@ -380,20 +403,24 @@ th {
   background: #f8faf8;
   font-weight: 600;
   white-space: nowrap;
+  text-align: center;
 }
 
 td {
-  padding: 15px 18px;
+  padding: 13px 16px;
   border-top: 1px solid #edf1ed;
   color: #46564b;
   white-space: nowrap;
+  text-align: center;
 }
 
 tbody tr:hover {
   background: #f8faf8;
 }
 
-/* Кнопки действий */
+/* ==============================
+   КНОПКИ ДЕЙСТВИЙ
+============================== */
 
 .primary-button,
 .secondary-button,
@@ -403,13 +430,12 @@ tbody tr:hover {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 38px;
-  padding: 9px 15px;
+  min-height: 34px;
+  padding: 8px 13px;
   border: none;
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: 7px;
+  font-size: 11px;
   font-weight: 600;
-  transition: background 0.2s, color 0.2s;
 }
 
 .primary-button {
@@ -448,17 +474,38 @@ tbody tr:hover {
   background: #f6dfdc;
 }
 
-/* Форма животного */
+/* ==============================
+   ВСЕ ШЕСТЬ ФОРМ
+============================== */
 
 .animal-form {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px 26px;
-  padding: 28px;
+  padding: 30px;
   background: white;
   border: 1px solid #e8eee9;
   border-radius: 13px;
+  box-shadow: 0 5px 20px rgba(37, 70, 48, 0.035);
 }
+
+/* Заголовки всех форм */
+
+.animal-form .form-title {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0 0 5px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf1ed;
+  color: #26352d;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Поля форм */
 
 .animal-form label {
   display: flex;
@@ -471,11 +518,12 @@ tbody tr:hover {
 }
 
 .animal-form input,
-.animal-form select {
+.animal-form select,
+.animal-form textarea {
   width: 100%;
   min-width: 0;
-  height: 46px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 11px 14px;
   color: #34443a;
   background: #fbfcfb;
   border: 1px solid #dfe7e0;
@@ -487,35 +535,50 @@ tbody tr:hover {
 }
 
 .animal-form input:hover,
-.animal-form select:hover {
+.animal-form select:hover,
+.animal-form textarea:hover {
   border-color: #b8cbbd;
 }
 
 .animal-form input:focus,
-.animal-form select:focus {
+.animal-form select:focus,
+.animal-form textarea:focus {
   border-color: #43885a;
   box-shadow: 0 0 0 3px rgba(67, 136, 90, 0.1);
 }
 
+/* Сообщения об ошибках */
+
+.animal-form .error-message {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+
+/* Кнопки форм */
+
 .form-actions {
   grid-column: 1 / -1;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   gap: 12px;
-  padding-top: 8px;
+  padding-top: 20px;
   border-top: 1px solid #edf1ed;
 }
 
 .form-actions button {
-  min-width: 135px;
-  min-height: 43px;
-  padding: 11px 20px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 145px;
+  min-height: 40px;
+  padding: 10px 20px;
   border: none;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.2s;
 }
 
 .form-actions button:first-child {
@@ -523,8 +586,9 @@ tbody tr:hover {
   background: #34794a;
 }
 
-.form-actions button:first-child:hover {
+.form-actions button:first-child:hover:not(:disabled) {
   background: #28643b;
+  transform: translateY(-1px);
 }
 
 .form-actions button:last-child {
@@ -536,7 +600,14 @@ tbody tr:hover {
   background: #e5ece6;
 }
 
-/* Сообщения */
+.form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   СООБЩЕНИЯ
+============================== */
 
 .error-message,
 .success-message {
@@ -557,7 +628,9 @@ tbody tr:hover {
   background: #edf6ef;
 }
 
-/* Адаптация под планшеты и телефоны */
+/* ==============================
+   АДАПТИВНОСТЬ
+============================== */
 
 @media (max-width: 1000px) {
   .sidebar {
@@ -617,8 +690,12 @@ tbody tr:hover {
     padding: 20px;
   }
 
+  .animal-form .form-title {
+    font-size: 17px;
+  }
+
   .form-actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: stretch;
   }
 
@@ -627,8 +704,9 @@ tbody tr:hover {
   }
 
   .page-heading {
-    align-items: flex-start;
+    align-items: center;
     flex-direction: column;
+    text-align: center;
   }
 
   .record-count {
@@ -638,8 +716,259 @@ tbody tr:hover {
   .login-card {
     padding: 28px 22px;
   }
-   
+
+  .topbar {
+    flex-wrap: wrap;
+  }
 }
+
+
+/* Финальная настройка интерфейса */
+
+/* Центрирование заголовка раздела */
+.page-heading {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  min-height: 110px;
+}
+
+.page-heading > div:first-child {
+  width: 100%;
+  text-align: center;
+}
+
+.page-heading .record-count {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+/* Заголовки форм */
+.animal-form .form-title {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf1ed;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Кнопка добавления */
+.card-heading .login-button {
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  margin: 18px auto 0;
+  padding: 11px 22px;
+  border: none !important;
+  outline: none;
+  border-radius: 9px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Кнопки сохранения и отмены */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-actions button {
+  width: auto !important;
+  min-width: 140px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 22px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-actions .login-button {
+  color: white;
+  background: #34794a;
+}
+
+.form-actions .login-button:hover {
+  background: #28643b;
+}
+
+.form-actions .logout-button {
+  width: auto !important;
+  color: #66746a;
+  background: #f0f4f0;
+}
+
+.form-actions .logout-button:hover {
+  background: #e5ece6;
+}
+
+/* Кнопки действий в таблицах */
+.table-wrapper td button {
+  min-height: 34px;
+  margin: 2px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #34794a;
+  background: #eaf3ec;
+}
+
+.table-wrapper td button:hover {
+  background: #dcecdf;
+}
+
+/* Карточка и таблица */
+.data-card {
+  min-width: 0;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-wrapper table {
+  min-width: 760px;
+}
+
+/* Адаптация */
+@media (max-width: 750px) {
+  .page-heading {
+    padding-bottom: 85px;
+  }
+
+  .page-heading .record-count {
+    top: auto;
+    right: 50%;
+    bottom: 0;
+    transform: translateX(50%);
+  }
+}
+
+@media (max-width: 550px) {
+  .form-actions {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .form-actions button {
+    flex: 1;
+    min-width: 110px;
+  }
+
   .animal-form .form-title {
-    grid-column: 1 / -1;
+    font-size: 19px;
+  }
+
+  .card-heading {
+    text-align: center;
+  }
+}
+
+/* Форма рационов */
+
+.ration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ration-basic-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+.ration-composition {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.ration-composition h3 {
+  margin: 0;
+  font-size: 20px;
+  text-align: left;
+}
+
+.ration-item-card {
+  width: 100%;
+  padding: 20px;
+  border: 1px solid #e5ebe5;
+  border-radius: 12px;
+  background: #fafcfa;
+}
+
+.ration-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.ration-item-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+}
+
+.ration-item-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ration-remove-button {
+  border: none;
+  border-radius: 7px;
+  padding: 8px 13px;
+  color: #a65e5e;
+  background: #f8eeee;
+  font-size: 12px;
+}
+
+.ration-add-button {
+  width: fit-content;
+  min-height: 42px;
+  padding: 10px 20px;
+  border: 1px solid #34794a;
+  border-radius: 8px;
+  color: #34794a;
+  background: #edf5ee;
+  font-weight: 600;
+}
+
+.ration-add-button:hover {
+  background: #e0eee2;
+}
+
+.ration-add-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .ration-basic-info,
+  .ration-item-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .ration-item-card {
+    padding: 14px;
+  }
 }
