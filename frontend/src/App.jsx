@@ -302,15 +302,23 @@ function App() {
                     <h2>Список записей</h2>
                   </div>
 
-                  {columns[activeSection] && (
+                  {columns[activeSection] &&
+                    (
+                      auth.role === 'Administrator' ||
+                       (
+                        auth.role === 'Zootechnician' &&
+                        activeSection !== 'feeds'
+                      )
+                    ) && (
                     <button
-                      className="login-button"
-                      type="button"
-                      onClick={forms.openCreateForm}
+                    className="login-button"
+                    type="button"
+                    onClick={forms.openCreateForm}
                     >
                       {addButtonTitles[activeSection]}
                     </button>
                   )}
+
                 </div>
 
                 {success && (
@@ -418,6 +426,7 @@ function App() {
 
                 <DataTable
                   activeSection={activeSection}
+                  role={auth.role}
                   columns={columns}
                   records={recordsData.records}
                   loading={recordsData.loading}
