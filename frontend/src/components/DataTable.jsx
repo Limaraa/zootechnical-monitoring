@@ -20,6 +20,34 @@ export default function DataTable({
   deleteWeightRecord,
   deleteRation,
 }) {
+  const getDisplayCellValue = (record, key) => {
+    if (activeSection === 'animals' && key === 'sex') {
+      const sexLabels = {
+        female: 'Женский',
+        male: 'Мужской',
+      }
+
+      return sexLabels[record.sex] || getCellValue(record, key)
+    }
+
+    if (activeSection === 'animals' && key === 'status') {
+      const statusLabels = {
+        active: 'Активный',
+        inactive: 'Неактивный',
+      }
+
+      return statusLabels[record.status] || getCellValue(record, key)
+    }
+
+    if (activeSection === 'rations' && key === 'items') {
+      return record.items?.map((item) =>
+        `${item.feed_name || `Корм №${item.feed}`} — ${item.quantity} кг`
+      ).join(', ') || '-'
+    }
+
+    return getCellValue(record, key)
+  }
+
   if (loading) {
     return <div className="empty-state">Загрузка данных...</div>
   }
@@ -53,11 +81,7 @@ export default function DataTable({
             <tr key={record.id}>
               {columns[activeSection].map(([key]) => (
                 <td key={key}>
-                  {activeSection === 'rations' && key === 'items'
-                    ? record.items?.map((item) =>
-                        `${item.feed_name || `Корм №${item.feed}`} — ${item.quantity} кг`
-                      ).join(', ') || '-'
-                    : getCellValue(record, key)}
+                  {getDisplayCellValue(record, key)}
                 </td>
               ))}
 
