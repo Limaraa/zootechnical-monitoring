@@ -578,9 +578,9 @@ tbody tr:hover {
   transition: background 0.2s, transform 0.2s;
 }
 
-.form-actions button:first-child {
-  color: white;
-  background: #34794a;
+.form-actions button:first-child:hover:not(:disabled) {
+  background: #28643b;
+  transform: none;
 }
 
 .form-actions button:first-child:hover:not(:disabled) {
@@ -1717,4 +1717,403 @@ a:focus-visible {
 .reports-document .reports-empty {
   padding: 30px;
   text-align: center;
+}
+
+/* Панель поиска и сортировки */
+
+.table-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e8eee9;
+}
+
+.table-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #52645a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table-control input,
+.table-control select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #dce5dd;
+  border-radius: 9px;
+  background: #fff;
+  color: #34483b;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.table-control input:focus,
+.table-control select:focus {
+  border-color: #398052;
+  box-shadow: 0 0 0 3px rgba(57, 128, 82, 0.1);
+}
+
+.reset-filters-button {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid #dce5dd;
+  border-radius: 9px;
+  background: #f5f8f5;
+  color: #467454;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.reset-filters-button:hover {
+  background: #e9f1ea;
+}
+
+@media (max-width: 700px) {
+  .table-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .reset-filters-button {
+    width: 100%;
+  }
+}
+
+
+/* Единое оформление кнопок проекта */
+
+/* Кнопки добавления */
+.card-heading .login-button {
+  width: auto;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+/* Кнопки действий в таблицах */
+.table-wrapper td button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px;
+  height: 36px;
+  min-height: 36px;
+  margin: 2px 3px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+/* Кнопки всех форм */
+.form-actions {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+}
+
+.form-actions > button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 180px;
+  width: 180px;
+  min-width: 180px;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 9px;
+  line-height: 1;
+  vertical-align: middle;
+  transform: none !important;
+}
+
+.form-actions > button:hover {
+  transform: none !important;
+}
+
+/* Мобильная версия */
+@media (max-width: 450px) {
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions > button {
+    flex: 0 0 44px;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+
+/* Индивидуальная карточка животного */
+
+.animal-details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.animal-details > .secondary-button {
+  align-self: flex-start;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid #dfe7e0;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.animal-details-card,
+.animal-history-card {
+  width: 100%;
+  padding: 28px 32px;
+  border: 1px solid #e3eae4;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(35, 65, 42, 0.03);
+}
+
+.animal-details-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.animal-details-heading .eyebrow,
+.animal-history-heading .eyebrow {
+  margin: 0 0 10px;
+  color: #78917d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.animal-details-heading h1 {
+  margin: 0 0 8px;
+  color: #26352d;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.animal-details-heading p:not(.eyebrow) {
+  margin: 0;
+  color: #7d8980;
+  font-size: 14px;
+}
+
+.animal-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: 20px;
+  background: #eaf3ec;
+  color: #34794a;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.animal-details-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 24px;
+}
+
+.animal-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px;
+  border: 1px solid #edf1ed;
+  border-radius: 9px;
+  background: #f8faf8;
+}
+
+.animal-details-grid span {
+  color: #89958b;
+  font-size: 12px;
+}
+
+.animal-details-grid strong {
+  color: #34463a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* История животного */
+
+.animal-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.animal-history-heading h2 {
+  margin: 0;
+  color: #26352d;
+  font-size: 21px;
+}
+
+.animal-history-heading > span {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #edf4ee;
+  color: #34794a;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.animal-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.animal-history-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e9eee9;
+  border-radius: 11px;
+  background: #ffffff;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.animal-history-item:hover {
+  background: #f9fbf9;
+  border-color: #d6e5d8;
+}
+
+.animal-history-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #edf4ee;
+  font-size: 20px;
+}
+
+.animal-history-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.animal-history-event-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.animal-history-event-heading strong {
+  color: #34463a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.animal-history-event-heading time {
+  color: #87938a;
+  font-size: 12px;
+}
+
+.animal-history-content > p {
+  margin: 12px 0 0;
+  color: #59675d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.animal-history-extra {
+  margin-top: 10px;
+  color: #34794a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Адаптация */
+
+@media (max-width: 900px) {
+  .animal-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .animal-details-card,
+  .animal-history-card {
+    padding: 20px 16px;
+  }
+
+  .animal-details-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .animal-details-heading h1 {
+    font-size: 23px;
+  }
+
+  .animal-details-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .animal-details-grid > div {
+    padding: 12px;
+  }
+
+  .animal-history-item {
+    padding: 14px;
+    gap: 11px;
+  }
+
+  .animal-history-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .animal-history-heading h2 {
+    font-size: 18px;
+  }
+}
+
+/* Основное оформление кнопки сохранения */
+
+.form-actions button:first-child {
+  color: white;
+  background: #34794a;
 }

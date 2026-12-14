@@ -5,6 +5,7 @@ export default function DataTable({
   loading,
   error,
   getCellValue,
+  onOpenAnimalDetails,
   openEditAnimalForm,
   openEditFeedForm,
   openEditFeedingForm,
@@ -23,7 +24,7 @@ export default function DataTable({
 }) {
   const canEdit = (
     role === 'Administrator' ||
-    role === 'Zootechnician' && activeSection !== 'feeds'
+    (role === 'Zootechnician' && activeSection !== 'feeds')
   )
 
   const getDisplayCellValue = (record, key) => {
@@ -47,7 +48,7 @@ export default function DataTable({
 
     if (activeSection === 'rations' && key === 'items') {
       return record.items?.map((item) =>
-        `${item.feed_name || `Корм №${item.feed}`} — ${item.quantity} кг`
+        `${item.feed_name || `Корм №${item.feed}`} - ${item.quantity} кг`
       ).join(', ') || '-'
     }
 
@@ -78,7 +79,9 @@ export default function DataTable({
             {columns[activeSection].map(([key, title]) => (
               <th key={key}>{title}</th>
             ))}
-            {canEdit && <th>Действия</th>}
+            {(activeSection === 'animals' || canEdit) && (
+              <th>Действия</th>
+            )}
           </tr>
         </thead>
 
@@ -91,54 +94,151 @@ export default function DataTable({
                 </td>
               ))}
 
-              {canEdit && (
+              {(activeSection === 'animals' || canEdit) && (
                 <td>
                   {activeSection === 'animals' && (
                     <>
-                      <button type="button" onClick={() => openEditAnimalForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteAnimal(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => onOpenAnimalDetails(record)}
+                      >
+                        Карточка
+                      </button>{' '}
+
+                      {canEdit && (
+                        <>
+                          <button
+                            type="button"
+                            className="edit-button"
+                            onClick={() => openEditAnimalForm(record)}
+                          >
+                            Изменить
+                          </button>{' '}
+
+                          <button
+                            type="button"
+                            className="delete-button"
+                            onClick={() => deleteAnimal(record)}
+                          >
+                            Удалить
+                          </button>
+                        </>
+                      )}
                     </>
                   )}
 
                   {activeSection === 'feeds' && role === 'Administrator' && (
                     <>
-                      <button type="button" onClick={() => openEditFeedForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteFeed(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => openEditFeedForm(record)}
+                      >
+                        Изменить
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => deleteFeed(record)}
+                      >
+                        Удалить
+                      </button>
                     </>
                   )}
 
                   {activeSection === 'feedings' && (
                     <>
-                      <button type="button" onClick={() => openEditFeedingForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteFeeding(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => openEditFeedingForm(record)}
+                      >
+                        Изменить
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => deleteFeeding(record)}
+                      >
+                        Удалить
+                      </button>
                     </>
                   )}
 
                   {activeSection === 'milk-records' && (
                     <>
-                      <button type="button" onClick={() => openEditMilkRecordForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteMilkRecord(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => openEditMilkRecordForm(record)}
+                      >
+                        Изменить
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => deleteMilkRecord(record)}
+                      >
+                        Удалить
+                      </button>
                     </>
                   )}
 
                   {activeSection === 'reproduction' && (
                     <>
-                      <button type="button" onClick={() => openEditReproductionForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteReproduction(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => openEditReproductionForm(record)}
+                      >
+                        Изменить
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => deleteReproduction(record)}
+                      >
+                        Удалить
+                      </button>
                     </>
                   )}
 
                   {activeSection === 'weight-records' && (
                     <>
-                      <button type="button" onClick={() => openEditWeightRecordForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteWeightRecord(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => openEditWeightRecordForm(record)}
+                      >
+                        Изменить
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => deleteWeightRecord(record)}
+                      >
+                        Удалить
+                      </button>
                     </>
                   )}
 
                   {activeSection === 'rations' && (
                     <>
-                      <button type="button" onClick={() => openEditRationForm(record)}>Изменить</button>{' '}
-                      <button type="button" onClick={() => deleteRation(record)}>Удалить</button>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => openEditRationForm(record)}
+                      >
+                        Изменить
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => deleteRation(record)}
+                      >
+                        Удалить
+                      </button>
                     </>
                   )}
                 </td>

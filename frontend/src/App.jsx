@@ -12,6 +12,7 @@ import LoginPage from './components/LoginPage'
 import Sidebar from './components/Sidebar'
 import Users from './components/Users'
 import DataTable from './components/DataTable'
+import AnimalDetails from './components/AnimalDetails'
 
 import AnimalForm from './components/AnimalForm'
 import FeedForm from './components/FeedForm'
@@ -25,6 +26,55 @@ import Analytics from './components/Analytics'
 import Reports from './components/Reports'
 import { loadAnalyticsData } from './services/analyticsApi'
 
+const orderingOptions = {
+  animals: [
+    ['name', 'Имя (А-Я)'],
+    ['-name', 'Имя (Я-А)'],
+    ['ear_tag', 'Инвентарный номер (по возрастанию)'],
+    ['-ear_tag', 'Инвентарный номер (по убыванию)'],
+    ['birth_date', 'Дата рождения (сначала ранние)'],
+    ['-birth_date', 'Дата рождения (сначала поздние)'],
+  ],
+  feeds: [
+    ['name', 'Название (А-Я)'],
+    ['-name', 'Название (Я-А)'],
+    ['feed_type', 'Тип корма (А-Я)'],
+    ['-feed_type', 'Тип корма (Я-А)'],
+  ],
+  rations: [
+    ['name', 'Название (А-Я)'],
+    ['-name', 'Название (Я-А)'],
+    ['created_at', 'Сначала старые'],
+    ['-created_at', 'Сначала новые'],
+  ],
+  feedings: [
+    ['feeding_date', 'Сначала ранние'],
+    ['-feeding_date', 'Сначала поздние'],
+    ['quantity', 'Количество (по возрастанию)'],
+    ['-quantity', 'Количество (по убыванию)'],
+  ],
+  'milk-records': [
+    ['record_date', 'Сначала ранние'],
+    ['-record_date', 'Сначала поздние'],
+    ['morning_yield', 'Утренний надой (по возрастанию)'],
+    ['-morning_yield', 'Утренний надой (по убыванию)'],
+    ['evening_yield', 'Вечерний надой (по возрастанию)'],
+    ['-evening_yield', 'Вечерний надой (по убыванию)'],
+  ],
+  reproduction: [
+    ['event_date', 'Сначала ранние'],
+    ['-event_date', 'Сначала поздние'],
+    ['event_type', 'Тип события (А-Я)'],
+    ['-event_type', 'Тип события (Я-А)'],
+  ],
+  'weight-records': [
+    ['weight_date', 'Сначала ранние'],
+    ['-weight_date', 'Сначала поздние'],
+    ['weight', 'Масса (по возрастанию)'],
+    ['-weight', 'Масса (по убыванию)'],
+  ],
+}
+
 function App() {
   const auth = useAuth()
 
@@ -32,6 +82,11 @@ function App() {
   const [success, setSuccess] = React.useState('')
   const [errorMessage, setErrorMessage] = React.useState('')
   const [saving, setSaving] = React.useState(false)
+
+  const [searchTerm, setSearchTerm] = React.useState('')
+  const [ordering, setOrdering] = React.useState('')
+
+  const [selectedAnimalId, setSelectedAnimalId] = React.useState(null)
 
   const [analyticsData, setAnalyticsData] = React.useState(null)
   const [analyticsLoading, setAnalyticsLoading] = React.useState(false)
@@ -45,8 +100,11 @@ function App() {
 
   const recordsData = useRecords(
     activeSection === 'users' ? '' : auth.token,
-    activeSection
+    activeSection,
+    searchTerm,
+    ordering
   )
+
   const forms = useRecordForms(activeSection, setSuccess)
 
   const actions = useRecordActions({
@@ -117,6 +175,9 @@ function App() {
     setAnalyticsData(null)
     setAnalyticsError('')
     setActiveSection('animals')
+    setSearchTerm('')
+    setOrdering('')
+    setSelectedAnimalId(null)
     forms.closeForm()
     setSuccess('')
     setErrorMessage('')
@@ -212,6 +273,9 @@ function App() {
         activeSection={activeSection}
         setActiveSection={(section) => {
           setActiveSection(section)
+          setSelectedAnimalId(null)
+          setSearchTerm('')
+          setOrdering('')
           forms.closeForm()
           setSuccess('')
           setErrorMessage('')
@@ -233,7 +297,6 @@ function App() {
         </header>
 
         <section className="page-content">
-
           {activeSection === 'users' ? (
             auth.role === 'Administrator' ? (
               <Users
@@ -279,6 +342,12 @@ function App() {
                 </>
               )}
             </>
+          ) : activeSection === 'animals' && selectedAnimalId !== null ? (
+            <AnimalDetails
+              animalId={selectedAnimalId}
+              token={auth.token}
+              onBack={() => setSelectedAnimalId(null)}
+            />
           ) : (
             <>
               <div className="page-heading">
@@ -305,21 +374,63 @@ function App() {
                   {columns[activeSection] &&
                     (
                       auth.role === 'Administrator' ||
-                       (
+                      (
                         auth.role === 'Zootechnician' &&
                         activeSection !== 'feeds'
                       )
                     ) && (
-                    <button
-                    className="login-button"
-                    type="button"
-                    onClick={forms.openCreateForm}
-                    >
-                      {addButtonTitles[activeSection]}
-                    </button>
-                  )}
-
+                      <button
+                        className="login-button"
+                        type="button"
+                        onClick={forms.openCreateForm}
+                      >
+                        {addButtonTitles[activeSection]}
+                      </button>
+                    )}
                 </div>
+
+                {columns[activeSection] && (
+                  <div className="table-controls">
+                    <label className="table-control">
+                      <span>Поиск</span>
+                      <input
+                        type="search"
+                        value={searchTerm}
+                        onChange={(event) => setSearchTerm(event.target.value)}
+                        placeholder="Введите текст для поиска..."
+                      />
+                    </label>
+
+                    <label className="table-control">
+                      <span>Сортировка</span>
+                      <select
+                        value={ordering}
+                        onChange={(event) => setOrdering(event.target.value)}
+                      >
+                        <option value="">Без сортировки</option>
+
+                        {(orderingOptions[activeSection] || []).map(
+                          ([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      className="reset-filters-button"
+                      onClick={() => {
+                        setSearchTerm('')
+                        setOrdering('')
+                      }}
+                    >
+                      Сбросить
+                    </button>
+                  </div>
+                )}
 
                 {success && (
                   <div className="success-message">{success}</div>
@@ -432,6 +543,12 @@ function App() {
                   loading={recordsData.loading}
                   error={errorMessage || recordsData.error}
                   getCellValue={getCellValue}
+                  onOpenAnimalDetails={(animal) => {
+                    setSelectedAnimalId(animal.id)
+                    forms.closeForm()
+                    setSuccess('')
+                    setErrorMessage('')
+                  }}
                   openEditAnimalForm={forms.openEditAnimalForm}
                   openEditFeedForm={forms.openEditFeedForm}
                   openEditFeedingForm={forms.openEditFeedingForm}
@@ -450,7 +567,6 @@ function App() {
               </section>
             </>
           )}
-
         </section>
       </main>
     </div>

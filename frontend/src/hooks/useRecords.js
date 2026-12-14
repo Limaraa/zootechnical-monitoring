@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_URL, getList } from '../services/api'
 
-export function useRecords(token, activeSection) {
+export function useRecords(token, activeSection, searchTerm = '', ordering = '') {
   const [records, setRecords] = useState([])
   const [animals, setAnimals] = useState([])
   const [feeds, setFeeds] = useState([])
@@ -15,7 +15,20 @@ export function useRecords(token, activeSection) {
     setError('')
 
     try {
-      const response = await fetch(`${API_URL}${activeSection}/`, {
+      const params = new URLSearchParams()
+
+      if (searchTerm.trim()) {
+        params.set('search', searchTerm.trim())
+      }
+
+      if (ordering) {
+        params.set('ordering', ordering)
+      }
+
+      const query = params.toString()
+      const url = `${API_URL}${activeSection}/${query ? `?${query}` : ''}`
+
+      const response = await fetch(url, {
         headers: { Authorization: `Token ${token}` },
       })
 
@@ -31,7 +44,7 @@ export function useRecords(token, activeSection) {
     } finally {
       setLoading(false)
     }
-  }, [token, activeSection])
+  }, [token, activeSection, searchTerm, ordering])
 
   const loadFeedingOptions = useCallback(async () => {
     try {
