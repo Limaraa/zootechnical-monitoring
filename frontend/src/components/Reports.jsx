@@ -49,6 +49,7 @@ const columns = {
 
 function getAnimalName(id, animals) {
   const animal = animals.find((item) => item.id === Number(id))
+
   if (!animal) return `Животное №${id}`
 
   return animal.name
@@ -57,8 +58,10 @@ function getAnimalName(id, animals) {
 }
 
 function getFeedName(id, feeds) {
-  return feeds.find((item) => item.id === Number(id))?.name ||
+  return (
+    feeds.find((item) => item.id === Number(id))?.name ||
     `Корм №${id}`
+  )
 }
 
 function prepareRows(type, data) {
@@ -68,11 +71,17 @@ function prepareRows(type, data) {
     const row = { ...item }
 
     if (type !== 'animals') {
-      row.animal_name = getAnimalName(item.animal, data.animals || [])
+      row.animal_name = getAnimalName(
+        item.animal,
+        data.animals || []
+      )
     }
 
     if (type === 'feedings') {
-      row.feed_name = getFeedName(item.feed, data.feeds || [])
+      row.feed_name = getFeedName(
+        item.feed,
+        data.feeds || []
+      )
     }
 
     if (type === 'milkRecords') {
@@ -82,11 +91,12 @@ function prepareRows(type, data) {
     }
 
     if (type === 'reproduction') {
-      row.event_type = item.event_type === 'insemination'
-        ? 'Осеменение'
-        : item.event_type === 'calving'
-          ? 'Отёл'
-          : item.event_type
+      row.event_type =
+        item.event_type === 'insemination'
+          ? 'Осеменение'
+          : item.event_type === 'calving'
+            ? 'Отёл'
+            : item.event_type
     }
 
     if (type === 'animals') {
@@ -116,6 +126,7 @@ export default function Reports({ data, loading, error }) {
 
   const report = useMemo(() => {
     const rows = prepareRows(reportType, data)
+
     const dateField = {
       milkRecords: 'record_date',
       feedings: 'feeding_date',
@@ -124,9 +135,10 @@ export default function Reports({ data, loading, error }) {
     }[reportType]
 
     const filteredRows = dateField
-      ? rows.filter((item) =>
-          (!dateFrom || item[dateField] >= dateFrom) &&
-          (!dateTo || item[dateField] <= dateTo)
+      ? rows.filter(
+          (item) =>
+            (!dateFrom || item[dateField] >= dateFrom) &&
+            (!dateTo || item[dateField] <= dateTo)
         )
       : rows
 
@@ -149,17 +161,29 @@ export default function Reports({ data, loading, error }) {
     if (!report.length) return
 
     const worksheet = XLSX.utils.json_to_sheet(report)
+
     worksheet['!cols'] = Object.keys(report[0]).map((key) => ({
       wch: Math.max(
         16,
         key.length,
-        ...report.map((row) => String(row[key] ?? '').length)
+        ...report.map((row) =>
+          String(row[key] ?? '').length
+        )
       ),
     }))
 
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Отчёт')
-    XLSX.writeFile(workbook, 'Отчет_зоомониторинг.xlsx')
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Отчёт'
+    )
+
+    XLSX.writeFile(
+      workbook,
+      'Отчет_зоомониторинг.xlsx'
+    )
   }
 
   async function exportPdf() {
@@ -195,21 +219,38 @@ export default function Reports({ data, loading, error }) {
         },
       }
 
-      await html2pdf().set(options).from(element).save()
+      await html2pdf()
+        .set(options)
+        .from(element)
+        .save()
     } catch (pdfError) {
-      console.error('Ошибка формирования PDF:', pdfError)
-      window.alert('Не удалось сформировать PDF. Попробуйте ещё раз.')
+      console.error(
+        'Ошибка формирования PDF:',
+        pdfError
+      )
+
+      window.alert(
+        'Не удалось сформировать PDF. Попробуйте ещё раз.'
+      )
     } finally {
       setPdfGenerating(false)
     }
   }
 
   if (loading) {
-    return <div className="data-card">Загрузка отчётов...</div>
+    return (
+      <div className="data-card">
+        Загрузка отчётов...
+      </div>
+    )
   }
 
   if (error) {
-    return <div className="error-message">{error}</div>
+    return (
+      <div className="error-message">
+        {error}
+      </div>
+    )
   }
 
   return (
@@ -217,16 +258,21 @@ export default function Reports({ data, loading, error }) {
       <div className="reports-heading">
         <div>
           <h2>Отчёты фермы</h2>
-          <p>Формирование отчётов по зоотехническим показателям</p>
+          <p>
+            Формирование отчётов по зоотехническим показателям
+          </p>
         </div>
       </div>
 
       <section className="reports-filters">
         <label>
           Вид отчёта
+
           <select
             value={reportType}
-            onChange={(event) => setReportType(event.target.value)}
+            onChange={(event) =>
+              setReportType(event.target.value)
+            }
           >
             {reportTypes.map((item) => (
               <option key={item.id} value={item.id}>
@@ -240,19 +286,25 @@ export default function Reports({ data, loading, error }) {
           <>
             <label>
               Начало периода
+
               <input
                 type="date"
                 value={dateFrom}
-                onChange={(event) => setDateFrom(event.target.value)}
+                onChange={(event) =>
+                  setDateFrom(event.target.value)
+                }
               />
             </label>
 
             <label>
               Конец периода
+
               <input
                 type="date"
                 value={dateTo}
-                onChange={(event) => setDateTo(event.target.value)}
+                onChange={(event) =>
+                  setDateTo(event.target.value)
+                }
               />
             </label>
           </>
@@ -270,13 +322,22 @@ export default function Reports({ data, loading, error }) {
         </button>
       </section>
 
-      <section className="reports-document" id="report-document">
+      <section
+        className="reports-document"
+        id="report-document"
+      >
         <div className="reports-document-heading">
           <div>
             <h3>{selectedTitle}</h3>
-            <p>Информационная система мониторинга зоотехнических показателей</p>
+
             <p>
-              Период: {dateFrom || 'за всё время'} — {dateTo || 'по настоящее время'}
+              Информационная система мониторинга
+              зоотехнических показателей
+            </p>
+
+            <p>
+              Период: {dateFrom || 'за всё время'} —{' '}
+              {dateTo || 'по настоящее время'}
             </p>
           </div>
 
@@ -291,7 +352,9 @@ export default function Reports({ data, loading, error }) {
               <thead>
                 <tr>
                   {Object.keys(report[0]).map((heading) => (
-                    <th key={heading}>{heading}</th>
+                    <th key={heading}>
+                      {heading}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -299,9 +362,13 @@ export default function Reports({ data, loading, error }) {
               <tbody>
                 {report.map((row, index) => (
                   <tr key={index}>
-                    {Object.values(row).map((value, cellIndex) => (
-                      <td key={cellIndex}>{String(value)}</td>
-                    ))}
+                    {Object.values(row).map(
+                      (value, cellIndex) => (
+                        <td key={cellIndex}>
+                          {String(value)}
+                        </td>
+                      )
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -330,7 +397,9 @@ export default function Reports({ data, loading, error }) {
           onClick={exportPdf}
           disabled={!report.length || pdfGenerating}
         >
-          {pdfGenerating ? 'Формирование PDF...' : '↓ Скачать PDF'}
+          {pdfGenerating
+            ? 'Формирование PDF...'
+            : '↓ Скачать PDF'}
         </button>
       </div>
     </div>
