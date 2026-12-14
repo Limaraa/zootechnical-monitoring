@@ -6,7 +6,15 @@ export default function Sidebar({
   setSuccess,
   setError,
   logout,
+  role,
 }) {
+  const visibleSections = [
+    ...sections,
+    ...(role === 'Administrator'
+      ? [{ id: 'users', title: 'Пользователи', icon: '👥' }]
+      : []),
+  ]
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -20,7 +28,7 @@ export default function Sidebar({
       <div className="menu-caption">МЕНЮ</div>
 
       <nav className="navigation">
-        {sections.map((section) => (
+        {visibleSections.map((section) => (
           <button
             key={section.id}
             className={`nav-item ${

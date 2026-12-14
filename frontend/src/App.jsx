@@ -10,6 +10,7 @@ import { useRecordActions } from './hooks/useRecordActions'
 
 import LoginPage from './components/LoginPage'
 import Sidebar from './components/Sidebar'
+import Users from './components/Users'
 import DataTable from './components/DataTable'
 
 import AnimalForm from './components/AnimalForm'
@@ -42,7 +43,10 @@ function App() {
     { id: 'reports', title: 'Отчёты', icon: '📑' },
   ]
 
-  const recordsData = useRecords(auth.token, activeSection)
+  const recordsData = useRecords(
+    activeSection === 'users' ? '' : auth.token,
+    activeSection
+  )
   const forms = useRecordForms(activeSection, setSuccess)
 
   const actions = useRecordActions({
@@ -203,6 +207,7 @@ function App() {
   return (
     <div className="app-layout">
       <Sidebar
+        role={auth.role}
         sections={navigationSections}
         activeSection={activeSection}
         setActiveSection={(section) => {
@@ -229,7 +234,18 @@ function App() {
 
         <section className="page-content">
 
-          {isAnalyticsSection ? (
+          {activeSection === 'users' ? (
+            auth.role === 'Administrator' ? (
+              <Users
+                token={auth.token}
+                currentUser={auth.user}
+              />
+            ) : (
+              <div className="error-message">
+                Недостаточно прав доступа.
+              </div>
+            )
+          ) : isAnalyticsSection ? (
             <>
               {analyticsError && (
                 <div className="error-message">

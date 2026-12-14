@@ -5,6 +5,8 @@ export function useAuth() {
   const [token, setToken] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [role, setRole] = useState('')
+  const [user, setUser] = useState(null)
   const [loginError, setLoginError] = useState('')
 
   async function handleLogin(event) {
@@ -26,9 +28,27 @@ export function useAuth() {
         throw new Error('Проверьте логин и пароль.')
       }
 
+      const userResponse = await fetch(`${API_URL}auth/me/`, {
+        headers: {
+          Authorization: `Token ${data.token}`,
+        },
+      })
+
+      const userData = await userResponse.json()
+
+      if (!userResponse.ok) {
+        throw new Error('Не удалось получить данные пользователя.')
+      }
+
       setToken(data.token)
+      setUser(userData)
+      setRole(userData.role)
+      setUsername(userData.username)
       setPassword('')
     } catch (err) {
+      setToken('')
+      setUser(null)
+      setRole('')
       setLoginError(err.message)
     }
   }
@@ -37,12 +57,16 @@ export function useAuth() {
     setToken('')
     setUsername('')
     setPassword('')
+    setRole('')
+    setUser(null)
     setLoginError('')
   }
 
   return {
     token,
     username,
+    role,
+    user,
     setUsername,
     password,
     setPassword,
