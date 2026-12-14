@@ -5,7 +5,7 @@ from .models import Feed
 
 class RoleBasedPermission(BasePermission):
     """
-    Разграничение доступа по ролям пользователей.
+    Разграничение доступа к данным фермы по ролям.
     """
 
     def has_permission(self, request, view):
@@ -14,49 +14,48 @@ class RoleBasedPermission(BasePermission):
         if not user or not user.is_authenticated:
             return False
 
+        # Суперпользователь имеет полный доступ.
         if user.is_superuser:
             return True
 
-        groups = set(user.groups.values_list('name', flat=True))
+        groups = set(
+            user.groups.values_list('name', flat=True)
+        )
 
+        # Администратор имеет полный доступ.
         if 'Administrator' in groups:
             return True
 
+        # Пользователь должен иметь одну из рабочих ролей.
         if not groups.intersection({
             'Zootechnician',
             'FarmManager',
         }):
             return False
 
+        # Обе роли имеют право чтения.
         if request.method in SAFE_METHODS:
             return True
 
+        # Руководитель фермы не может изменять данные.
         if 'FarmManager' in groups:
             return False
 
+        # Зоотехник не управляет справочником кормов.
         if 'Zootechnician' in groups:
-            model = view.queryset.model
+            queryset = getattr(view, 'queryset', None)
 
-            if model == Feed:
+            if queryset is None:
                 return False
 
-            action_permissions = {
-                'POST': 'add',
-                'PUT': 'change',
-                'PATCH': 'change',
-                'DELETE': 'delete',
+            if queryset.model == Feed:
+                return False
+
+            return request.method in {
+                'POST',
+                'PUT',
+                'PATCH',
+                'DELETE',
             }
-
-            action = action_permissions.get(request.method)
-
-            if not action:
-                return False
-
-            permission = (
-                f'{model._meta.app_label}.'
-                f'{action}_{model._meta.model_name}'
-            )
-
-            return user.has_perm(permission)
 
         return False

@@ -12,6 +12,8 @@ from .views import (
     WeightRecordViewSet,
     UserViewSet,
     CurrentUserView,
+    FarmAnalyticsView,
+    MonthlyMilkAnalyticsView,
 )
 
 router = DefaultRouter()
@@ -27,9 +29,22 @@ router.register('users', UserViewSet, basename='user')
 
 urlpatterns = [
     path('auth/me/', CurrentUserView.as_view(), name='current-user'),
+
     path(
         'animals/<int:pk>/details/',
         AnimalDetailsView.as_view(),
         name='animal-details'
+    ),
+
+    path(
+        'analytics/',
+        FarmAnalyticsView.as_view(),
+        name='farm-analytics'
+    ),
+
+    path(
+        'analytics/milk-monthly/',
+        MonthlyMilkAnalyticsView.as_view(),
+        name='monthly-milk-analytics'
     ),
 ] + router.urls

@@ -1,6 +1,6 @@
-
 from django.contrib.auth.models import User
-from django.db.models import ProtectedError
+from django.db.models import ProtectedError, Sum, Count
+from django.db.models.functions import TruncMonth
 from django.shortcuts import get_object_or_404
 
 from rest_framework import viewsets
@@ -35,9 +35,7 @@ from .permissions import RoleBasedPermission
 
 
 class IsAdministratorPermission(RoleBasedPermission):
-    """
-    Доступ к управлению пользователями только для администратора.
-    """
+    """Доступ к управлению пользователями только для администратора."""
 
     def has_permission(self, request, view):
         user = request.user
@@ -106,6 +104,70 @@ class MilkRecordViewSet(BaseModelViewSet):
     ]
 
 
+class MilkAnalyticsView(APIView):
+    """Серверная аналитика месячной молочной продуктивности."""
+
+    permission_classes = [RoleBasedPermission]
+
+    def get(self, request):
+        queryset = MilkRecord.objects.all()
+
+        animal_id = request.query_params.get('animal')
+        year = request.query_params.get('year')
+
+        if animal_id:
+            try:
+                animal_id = int(animal_id)
+                if not Animal.objects.filter(pk=animal_id).exists():
+                    raise ValueError
+            except (ValueError, TypeError):
+                raise ValidationError({
+                    'animal': 'Укажите существующий идентификатор животного.'
+                })
+
+            queryset = queryset.filter(animal_id=animal_id)
+
+        if year:
+            try:
+                year = int(year)
+                if year < 1900 or year > 2100:
+                    raise ValueError
+            except (ValueError, TypeError):
+                raise ValidationError({
+                    'year': 'Укажите корректный год.'
+                })
+
+            queryset = queryset.filter(record_date__year=year)
+
+        analytics = (
+            queryset
+            .annotate(month=TruncMonth('record_date'))
+            .values(
+                'month',
+                'animal_id',
+                'animal__name',
+                'animal__ear_tag'
+            )
+            .annotate(
+                monthly_yield=Sum('morning_yield') + Sum('evening_yield'),
+                records_count=Count('id')
+            )
+            .order_by('month', 'animal__ear_tag')
+        )
+
+        return Response([
+            {
+                'month': item['month'].strftime('%Y-%m'),
+                'animal_id': item['animal_id'],
+                'animal_name': item['animal__name'],
+                'ear_tag': item['animal__ear_tag'],
+                'monthly_yield': item['monthly_yield'],
+                'records_count': item['records_count'],
+            }
+            for item in analytics
+        ])
+
+
 class ReproductionViewSet(BaseModelViewSet):
     queryset = Reproduction.objects.all()
     serializer_class = ReproductionSerializer
@@ -121,37 +183,27 @@ class WeightRecordViewSet(BaseModelViewSet):
 
 
 class AnimalDetailsView(APIView):
-    """
-    Индивидуальная карточка животного
-    и единая история его зоотехнических показателей.
-    """
+    """Индивидуальная карточка и единая история животного."""
 
     permission_classes = [RoleBasedPermission]
 
     def get(self, request, pk):
-        animal = get_object_or_404(
-            Animal.objects.all(),
-            pk=pk
-        )
+        animal = get_object_or_404(Animal.objects.all(), pk=pk)
 
         history = []
 
-        # История кормлений
         for record in animal.feedings.select_related('feed').all():
             history.append({
                 'date': record.feeding_date,
                 'event_type': 'feeding',
                 'title': 'Кормление',
-                'details': (
-                    f'{record.feed.name} - {record.quantity} кг'
-                ),
+                'details': f'{record.feed.name} - {record.quantity} кг',
                 'data': {
                     'feed': record.feed.name,
                     'quantity': record.quantity,
                 },
             })
 
-        # История молочной продуктивности
         for record in animal.milk_records.all():
             history.append({
                 'date': record.record_date,
@@ -171,7 +223,6 @@ class AnimalDetailsView(APIView):
                 },
             })
 
-        # История воспроизводства
         for record in animal.reproduction_records.all():
             history.append({
                 'date': record.event_date,
@@ -187,7 +238,6 @@ class AnimalDetailsView(APIView):
                 },
             })
 
-        # История взвешиваний
         for record in animal.weight_records.all():
             history.append({
                 'date': record.weight_date,
@@ -199,7 +249,6 @@ class AnimalDetailsView(APIView):
                 },
             })
 
-        # Сортировка от новых событий к старым
         history.sort(
             key=lambda item: (item['date'], item['event_type']),
             reverse=True
@@ -213,9 +262,7 @@ class AnimalDetailsView(APIView):
 
 
 class UserViewSet(viewsets.ModelViewSet):
-    """
-    Управление учётными записями пользователей фермы.
-    """
+    """Управление учётными записями пользователей фермы."""
 
     queryset = User.objects.filter(
         is_superuser=False
@@ -278,3 +325,71 @@ class CurrentUserView(APIView):
             'role': role,
             'is_active': user.is_active,
         })
+
+
+class FarmAnalyticsView(APIView):
+    permission_classes = [RoleBasedPermission]
+
+    def get(self, request):
+        animals_total = Animal.objects.count()
+        animals_active = Animal.objects.filter(
+            status='active'
+        ).count()
+
+        milk_total = MilkRecord.objects.aggregate(
+            total=Sum('morning_yield') + Sum('evening_yield')
+        )['total'] or 0
+
+        milk_average = MilkRecord.objects.aggregate(
+            average=Sum('morning_yield') + Sum('evening_yield')
+        )['average'] or 0
+
+        milk_records_count = MilkRecord.objects.count()
+
+        if milk_records_count:
+            milk_average = milk_average / milk_records_count
+
+        return Response({
+            'animals_total': animals_total,
+            'animals_active': animals_active,
+            'milk_total': milk_total,
+            'milk_average_per_day': round(milk_average, 2),
+            'milk_records_count': milk_records_count,
+            'feeds_total': Feed.objects.count(),
+            'feedings_total': Feeding.objects.count(),
+            'reproduction_events_total': Reproduction.objects.count(),
+            'weight_records_total': WeightRecord.objects.count(),
+        })
+
+
+class MonthlyMilkAnalyticsView(APIView):
+    permission_classes = [RoleBasedPermission]
+
+    def get(self, request):
+        records = (
+            MilkRecord.objects
+            .annotate(month=TruncMonth('record_date'))
+            .values('month')
+            .annotate(
+                morning_total=Sum('morning_yield'),
+                evening_total=Sum('evening_yield'),
+                records_count=Count('id'),
+            )
+            .order_by('month')
+        )
+
+        result = []
+
+        for record in records:
+            morning = record['morning_total'] or 0
+            evening = record['evening_total'] or 0
+
+            result.append({
+                'month': record['month'].strftime('%Y-%m'),
+                'morning_yield': morning,
+                'evening_yield': evening,
+                'total_yield': morning + evening,
+                'records_count': record['records_count'],
+            })
+
+        return Response(result)
