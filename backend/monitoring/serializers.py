@@ -1,6 +1,9 @@
 from decimal import Decimal
 
 from django.db import transaction
+from django.contrib.auth.models import User, Group
+from django.contrib.auth.password_validation import validate_password
+
 from rest_framework import serializers
 
 from .models import (
@@ -43,10 +46,12 @@ class RationItemSerializer(serializers.ModelSerializer):
     feed = serializers.PrimaryKeyRelatedField(
         queryset=Feed.objects.all()
     )
+
     feed_name = serializers.CharField(
         source='feed.name',
         read_only=True
     )
+
     quantity = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -170,3 +175,89 @@ class WeightRecordSerializer(serializers.ModelSerializer):
     class Meta:
         model = WeightRecord
         fields = '__all__'
+
+
+class UserSerializer(serializers.ModelSerializer):
+    role = serializers.ChoiceField(
+        choices=[
+            ('Administrator', 'Администратор'),
+            ('Zootechnician', 'Зоотехник'),
+            ('FarmManager', 'Руководитель фермы'),
+        ],
+        write_only=True,
+        required=False,
+    )
+
+    password = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=False,
+        validators=[validate_password],
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'password',
+            'role',
+            'is_active',
+        ]
+        read_only_fields = ['id']
+
+    def create(self, validated_data):
+        role = validated_data.pop('role', None)
+        password = validated_data.pop('password', None)
+
+        if not role:
+            raise serializers.ValidationError({
+                'role': 'Необходимо выбрать роль пользователя.'
+            })
+
+        if not password:
+            raise serializers.ValidationError({
+                'password': 'Необходимо указать пароль.'
+            })
+
+        group = Group.objects.get(name=role)
+
+        user = User.objects.create_user(
+            password=password,
+            **validated_data
+        )
+
+        user.groups.set([group])
+
+        return user
+
+    def update(self, instance, validated_data):
+        role = validated_data.pop('role', None)
+        password = validated_data.pop('password', None)
+
+        for attribute, value in validated_data.items():
+            setattr(instance, attribute, value)
+
+        if password:
+            instance.set_password(password)
+
+        instance.save()
+
+        if role:
+            group = Group.objects.get(name=role)
+            instance.groups.set([group])
+
+        return instance
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+
+        data['role'] = instance.groups.values_list(
+            'name',
+            flat=True
+        ).first()
+
+        return data

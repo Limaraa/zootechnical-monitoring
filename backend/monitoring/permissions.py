@@ -1,10 +1,11 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
+from .models import Feed
+
 
 class RoleBasedPermission(BasePermission):
     """
-    Права доступа для администратора, зоотехника
-    и руководителя фермы.
+    Разграничение доступа по ролям пользователей.
     """
 
     def has_permission(self, request, view):
@@ -18,26 +19,44 @@ class RoleBasedPermission(BasePermission):
 
         groups = set(user.groups.values_list('name', flat=True))
 
-        is_admin = 'Administrator' in groups
-        is_zootechnician = 'Zootechnician' in groups
-        is_manager = 'FarmManager' in groups
+        if 'Administrator' in groups:
+            return True
 
-        if not (is_admin or is_zootechnician or is_manager):
+        if not groups.intersection({
+            'Zootechnician',
+            'FarmManager',
+        }):
             return False
 
-        # Все три роли могут просматривать данные.
         if request.method in SAFE_METHODS:
             return True
 
-        # Администратор может изменять все разделы.
-        if is_admin:
-            return True
+        if 'FarmManager' in groups:
+            return False
 
-        # Зоотехник может изменять рабочие записи,
-        # но не справочник кормов.
-        if is_zootechnician:
+        if 'Zootechnician' in groups:
             model = view.queryset.model
-            return model.__name__ != 'Feed'
 
-        # Руководитель фермы может только просматривать.
+            if model == Feed:
+                return False
+
+            action_permissions = {
+                'POST': 'add',
+                'PUT': 'change',
+                'PATCH': 'change',
+                'DELETE': 'delete',
+            }
+
+            action = action_permissions.get(request.method)
+
+            if not action:
+                return False
+
+            permission = (
+                f'{model._meta.app_label}.'
+                f'{action}_{model._meta.model_name}'
+            )
+
+            return user.has_perm(permission)
+
         return False

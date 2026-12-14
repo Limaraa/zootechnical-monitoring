@@ -1,5 +1,9 @@
+from django.contrib.auth.models import User
+from django.db.models import ProtectedError
+
 from rest_framework import viewsets
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.exceptions import ValidationError, PermissionDenied
 
 from .models import (
     Animal,
@@ -19,9 +23,27 @@ from .serializers import (
     ReproductionSerializer,
     WeightRecordSerializer,
     RationSerializer,
+    UserSerializer,
 )
 
 from .permissions import RoleBasedPermission
+
+
+class IsAdministratorPermission(RoleBasedPermission):
+    """
+    Доступ к управлению пользователями только для администратора.
+    """
+
+    def has_permission(self, request, view):
+        user = request.user
+
+        if not user or not user.is_authenticated:
+            return False
+
+        return (
+            user.is_superuser
+            or user.groups.filter(name='Administrator').exists()
+        )
 
 
 class BaseModelViewSet(viewsets.ModelViewSet):
@@ -29,14 +51,14 @@ class BaseModelViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter, OrderingFilter]
 
     def perform_destroy(self, instance):
-        from django.db.models import ProtectedError
-        from rest_framework.exceptions import ValidationError
-
         try:
             instance.delete()
         except ProtectedError:
             raise ValidationError({
-                'detail': 'Нельзя удалить запись, так как с ней связаны другие данные.'
+                'detail': (
+                    'Нельзя удалить запись, '
+                    'так как с ней связаны другие данные.'
+                )
             })
 
 
@@ -72,7 +94,11 @@ class MilkRecordViewSet(BaseModelViewSet):
     queryset = MilkRecord.objects.all()
     serializer_class = MilkRecordSerializer
     search_fields = ['animal__ear_tag']
-    ordering_fields = ['record_date', 'morning_yield', 'evening_yield']
+    ordering_fields = [
+        'record_date',
+        'morning_yield',
+        'evening_yield',
+    ]
 
 
 class ReproductionViewSet(BaseModelViewSet):
@@ -87,3 +113,74 @@ class WeightRecordViewSet(BaseModelViewSet):
     serializer_class = WeightRecordSerializer
     search_fields = ['animal__ear_tag']
     ordering_fields = ['weight_date', 'weight']
+
+
+class UserViewSet(viewsets.ModelViewSet):
+    """
+    Управление учётными записями пользователей фермы.
+    """
+
+    queryset = User.objects.filter(
+        is_superuser=False
+    ).prefetch_related('groups')
+
+    serializer_class = UserSerializer
+    permission_classes = [IsAdministratorPermission]
+
+    http_method_names = [
+        'get',
+        'post',
+        'patch',
+        'delete',
+        'head',
+        'options',
+    ]
+
+    def perform_create(self, serializer):
+        serializer.save()
+
+    def perform_update(self, serializer):
+        if serializer.instance.pk == self.request.user.pk:
+            raise PermissionDenied(
+                'Нельзя изменять собственную учётную запись '
+                'через управление пользователями.'
+            )
+
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        if instance.pk == self.request.user.pk:
+            raise PermissionDenied(
+                'Нельзя заблокировать собственную учётную запись.'
+            )
+
+        instance.is_active = False
+        instance.save(update_fields=['is_active'])
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
+
+class CurrentUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        if user.is_superuser:
+            role = 'Administrator'
+        else:
+            role = user.groups.values_list(
+                'name',
+                flat=True
+            ).first()
+
+        return Response({
+            'id': user.id,
+            'username': user.username,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'email': user.email,
+            'role': role,
+            'is_active': user.is_active,
+        })

@@ -1,3 +1,4 @@
+from django.urls import path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
@@ -8,6 +9,8 @@ from .views import (
     MilkRecordViewSet,
     ReproductionViewSet,
     WeightRecordViewSet,
+    UserViewSet,
+    CurrentUserView,
 )
 
 router = DefaultRouter()
@@ -19,5 +22,8 @@ router.register('rations', RationViewSet)
 router.register('milk-records', MilkRecordViewSet)
 router.register('reproduction', ReproductionViewSet)
 router.register('weight-records', WeightRecordViewSet)
+router.register('users', UserViewSet, basename='user')
 
-urlpatterns = router.urls
+urlpatterns = [
+    path('auth/me/', CurrentUserView.as_view(), name='current-user'),
+] + router.urls
