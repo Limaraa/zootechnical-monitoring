@@ -1,9 +1,14 @@
+
 from django.contrib.auth.models import User
 from django.db.models import ProtectedError
+from django.shortcuts import get_object_or_404
 
 from rest_framework import viewsets
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.exceptions import ValidationError, PermissionDenied
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from .models import (
     Animal,
@@ -115,6 +120,98 @@ class WeightRecordViewSet(BaseModelViewSet):
     ordering_fields = ['weight_date', 'weight']
 
 
+class AnimalDetailsView(APIView):
+    """
+    Индивидуальная карточка животного
+    и единая история его зоотехнических показателей.
+    """
+
+    permission_classes = [RoleBasedPermission]
+
+    def get(self, request, pk):
+        animal = get_object_or_404(
+            Animal.objects.all(),
+            pk=pk
+        )
+
+        history = []
+
+        # История кормлений
+        for record in animal.feedings.select_related('feed').all():
+            history.append({
+                'date': record.feeding_date,
+                'event_type': 'feeding',
+                'title': 'Кормление',
+                'details': (
+                    f'{record.feed.name} - {record.quantity} кг'
+                ),
+                'data': {
+                    'feed': record.feed.name,
+                    'quantity': record.quantity,
+                },
+            })
+
+        # История молочной продуктивности
+        for record in animal.milk_records.all():
+            history.append({
+                'date': record.record_date,
+                'event_type': 'milk',
+                'title': 'Молочная продуктивность',
+                'details': (
+                    f'Утро: {record.morning_yield} л; '
+                    f'вечер: {record.evening_yield} л; '
+                    f'за сутки: {record.daily_yield} л'
+                ),
+                'data': {
+                    'morning_yield': record.morning_yield,
+                    'evening_yield': record.evening_yield,
+                    'daily_yield': record.daily_yield,
+                    'fat_percentage': record.fat_percentage,
+                    'protein_percentage': record.protein_percentage,
+                },
+            })
+
+        # История воспроизводства
+        for record in animal.reproduction_records.all():
+            history.append({
+                'date': record.event_date,
+                'event_type': 'reproduction',
+                'title': record.get_event_type_display(),
+                'details': (
+                    record.result
+                    or 'Дополнительные сведения отсутствуют'
+                ),
+                'data': {
+                    'event_type': record.event_type,
+                    'result': record.result,
+                },
+            })
+
+        # История взвешиваний
+        for record in animal.weight_records.all():
+            history.append({
+                'date': record.weight_date,
+                'event_type': 'weight',
+                'title': 'Взвешивание',
+                'details': f'{record.weight} кг',
+                'data': {
+                    'weight': record.weight,
+                },
+            })
+
+        # Сортировка от новых событий к старым
+        history.sort(
+            key=lambda item: (item['date'], item['event_type']),
+            reverse=True
+        )
+
+        return Response({
+            'animal': AnimalSerializer(animal).data,
+            'history': history,
+            'history_count': len(history),
+        })
+
+
 class UserViewSet(viewsets.ModelViewSet):
     """
     Управление учётными записями пользователей фермы.
@@ -156,9 +253,6 @@ class UserViewSet(viewsets.ModelViewSet):
 
         instance.is_active = False
         instance.save(update_fields=['is_active'])
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
 
 
 class CurrentUserView(APIView):

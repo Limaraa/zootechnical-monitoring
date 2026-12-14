@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     AnimalViewSet,
+    AnimalDetailsView,
     FeedViewSet,
     FeedingViewSet,
     RationViewSet,
@@ -26,4 +27,9 @@ router.register('users', UserViewSet, basename='user')
 
 urlpatterns = [
     path('auth/me/', CurrentUserView.as_view(), name='current-user'),
+    path(
+        'animals/<int:pk>/details/',
+        AnimalDetailsView.as_view(),
+        name='animal-details'
+    ),
 ] + router.urls
