@@ -1,0 +1,227 @@
+
+.weight-comparison-card {
+  width: 100%;
+  margin: 22px 0;
+  padding: 26px;
+  border: 1px solid #e5ebe5;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(38, 53, 45, 0.035);
+}
+
+.weight-comparison-heading {
+  margin-bottom: 24px;
+}
+
+.weight-comparison-heading h3 {
+  margin: 0 0 7px;
+  color: #26352d;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.weight-comparison-heading p {
+  margin: 0;
+  color: #87938a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Выбор животного и периоды */
+
+.weight-comparison-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Общее оформление полей */
+
+.weight-comparison-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: #526156;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.weight-comparison-controls input,
+.weight-comparison-controls select {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0 13px;
+  border: 1px solid #dfe7df;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #26352d;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.weight-comparison-controls input:focus,
+.weight-comparison-controls select:focus {
+  border-color: #43885a;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(67, 136, 90, 0.1);
+}
+
+/* Выбор животного на всю ширину */
+
+.weight-comparison-controls > label {
+  grid-column: 1 / -1;
+}
+
+/* Блоки периодов */
+
+.weight-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #e6ece6;
+  border-radius: 11px;
+  background: #f8faf8;
+}
+
+.weight-period h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #35463a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.weight-period label {
+  min-width: 0;
+}
+
+/* Результаты сравнения */
+
+.weight-comparison-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.weight-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 120px;
+  padding: 20px;
+  border: 1px solid #e6ece6;
+  border-radius: 11px;
+  background: #f5f8f5;
+}
+
+.weight-result span {
+  color: #718075;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.weight-result strong {
+  color: #34794a;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.weight-result small {
+  color: #929d94;
+  font-size: 12px;
+}
+
+/* Сообщения */
+
+.weight-comparison-empty {
+  margin: 22px 0;
+  padding: 18px;
+  border-radius: 9px;
+  background: #f5f8f5;
+  color: #87938a;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Кнопка сброса сравнения */
+
+.weight-comparison-card .analytics-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  min-width: 136px;
+  height: 40px;
+
+  margin: 20px 0 0;
+  padding: 0 14px;
+
+  position: static;
+  flex-shrink: 0;
+
+  border: 1px solid #dce8dd;
+  border-radius: 9px;
+  background: #eef5ef;
+  color: #34794a;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.weight-comparison-card .analytics-reset-button:hover {
+  background: #e3eee4;
+  border-color: #c7dccb;
+}
+
+.weight-comparison-card .analytics-reset-button:focus-visible {
+  outline: 2px solid #43885a;
+  outline-offset: 3px;
+}
+
+/* Адаптация */
+
+@media (max-width: 850px) {
+  .weight-comparison-results {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .weight-comparison-card {
+    padding: 18px;
+  }
+
+  .weight-comparison-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .weight-period {
+    grid-template-columns: 1fr;
+  }
+
+  .weight-period h4 {
+    grid-column: auto;
+  }
+
+  .weight-comparison-card .analytics-reset-button {
+    margin-top: 18px;
+  }
+}

@@ -15,6 +15,8 @@ import {
   Cell,
 } from 'recharts'
 
+const EMPTY_ARRAY = []
+
 const COLORS = [
   '#34794a',
   '#75a984',
@@ -116,7 +118,14 @@ function WeightTooltip({ active, payload, label }) {
   )
 }
 
-function StatusLabel({ cx, cy, midAngle, outerRadius, name, percent }) {
+function StatusLabel({
+  cx,
+  cy,
+  midAngle,
+  outerRadius,
+  name,
+  percent,
+}) {
   if (percent < 0.06) return null
 
   const RADIAN = Math.PI / 180
@@ -144,12 +153,12 @@ export default function Analytics({ data, loading, error }) {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
 
-  const animals = data.animals || []
-  const milkRecords = data.milkRecords || []
-  const weightRecords = data.weightRecords || []
-  const feedingRecords = data.feedings || []
-  const reproductionRecords = data.reproduction || []
-  const feeds = data.feeds || []
+  const animals = data.animals ?? EMPTY_ARRAY
+  const milkRecords = data.milkRecords ?? EMPTY_ARRAY
+  const weightRecords = data.weightRecords ?? EMPTY_ARRAY
+  const feedingRecords = data.feedings ?? EMPTY_ARRAY
+  const reproductionRecords = data.reproduction ?? EMPTY_ARRAY
+  const feeds = data.feeds ?? EMPTY_ARRAY
 
   const filtered = useMemo(() => {
     const inPeriod = (date) =>
@@ -180,6 +189,7 @@ export default function Analytics({ data, loading, error }) {
     dateTo,
   ])
 
+  // Молочная продуктивность по месяцам
   const milkByMonth = useMemo(() => {
     const groups = {}
 
@@ -200,7 +210,7 @@ export default function Analytics({ data, loading, error }) {
       }))
   }, [filtered.milk])
 
-  // Объединяем повторные взвешивания одного животного за одну дату.
+  // Динамика массы животных
   const weightChart = useMemo(() => {
     const groups = {}
 
@@ -224,7 +234,6 @@ export default function Analytics({ data, loading, error }) {
 
       groups[date][`${key}_sum`] += Number(item.weight || 0)
       groups[date][`${key}_count`] += 1
-
       groups[date][`${key}_label`] = label
     })
 
@@ -256,13 +265,17 @@ export default function Analytics({ data, loading, error }) {
 
     return {
       chartData,
-      animalSeries: Array.from(animalKeys, ([key, name]) => ({
-        key,
-        name,
-      })),
+      animalSeries: Array.from(
+        animalKeys,
+        ([key, name]) => ({
+          key,
+          name,
+        })
+      ),
     }
   }, [filtered.weights, data])
 
+  // Использование кормов
   const feedingByFeed = useMemo(() => {
     const groups = {}
 
@@ -289,7 +302,8 @@ export default function Analytics({ data, loading, error }) {
       .sort((a, b) => b.quantity - a.quantity)
   }, [filtered.feedings, feeds])
 
-    const animalsByStatus = useMemo(() => {
+  // Поголовье по статусам
+  const animalsByStatus = useMemo(() => {
     const groups = {}
 
     animals.forEach((animal) => {
@@ -307,6 +321,7 @@ export default function Analytics({ data, loading, error }) {
       .sort((a, b) => b.value - a.value)
   }, [animals])
 
+  // Основные показатели
   const totalMilk = filtered.milk.reduce(
     (sum, item) =>
       sum +
@@ -353,11 +368,19 @@ export default function Analytics({ data, loading, error }) {
   )
 
   if (loading) {
-    return <div className="data-card">Загрузка аналитики...</div>
+    return (
+      <div className="data-card">
+        Загрузка аналитики...
+      </div>
+    )
   }
 
   if (error) {
-    return <div className="error-message">{error}</div>
+    return (
+      <div className="error-message">
+        {error}
+      </div>
+    )
   }
 
   return (
@@ -365,7 +388,9 @@ export default function Analytics({ data, loading, error }) {
       <div className="analytics-toolbar">
         <div>
           <h2>Аналитика фермы</h2>
-          <p>Сводные показатели и динамика зоотехнических данных</p>
+          <p>
+            Сводные показатели и динамика зоотехнических данных
+          </p>
         </div>
 
         <div className="analytics-date-filter">
@@ -375,7 +400,9 @@ export default function Analytics({ data, loading, error }) {
               type="date"
               value={dateFrom}
               max={dateTo || undefined}
-              onChange={(event) => setDateFrom(event.target.value)}
+              onChange={(event) =>
+                setDateFrom(event.target.value)
+              }
             />
           </label>
 
@@ -385,7 +412,9 @@ export default function Analytics({ data, loading, error }) {
               type="date"
               value={dateTo}
               min={dateFrom || undefined}
-              onChange={(event) => setDateTo(event.target.value)}
+              onChange={(event) =>
+                setDateTo(event.target.value)
+              }
             />
           </label>
 
@@ -423,13 +452,21 @@ export default function Analytics({ data, loading, error }) {
 
         <Metric
           title="Средняя жирность"
-          value={averageFat === null ? '—' : `${averageFat.toFixed(2)}%`}
+          value={
+            averageFat === null
+              ? '—'
+              : `${averageFat.toFixed(2)}%`
+          }
           description={`${fatRecords.length} записей с данными`}
         />
 
         <Metric
           title="Среднее содержание белка"
-          value={averageProtein === null ? '—' : `${averageProtein.toFixed(2)}%`}
+          value={
+            averageProtein === null
+              ? '—'
+              : `${averageProtein.toFixed(2)}%`
+          }
           description={`${proteinRecords.length} записей с данными`}
         />
 
@@ -441,6 +478,7 @@ export default function Analytics({ data, loading, error }) {
       </div>
 
       <div className="analytics-grid">
+        {/* Молочная продуктивность */}
         <section className="analytics-chart-card">
           <h3>Молочная продуктивность</h3>
           <p>Суммарный надой по месяцам, литры</p>
@@ -468,15 +506,23 @@ export default function Analytics({ data, loading, error }) {
           )}
         </section>
 
+        {/* Динамика массы */}
         <section className="analytics-chart-card">
           <h3>Динамика массы животных</h3>
-          <p>Средняя масса каждого животного по датам взвешивания, кг</p>
+          <p>
+            Средняя масса каждого животного по датам взвешивания, кг
+          </p>
 
           {weightChart.chartData.length ? (
             <ResponsiveContainer width="100%" height={300}>
               <LineChart
                 data={weightChart.chartData}
-                margin={{ top: 10, right: 20, left: 0, bottom: 5 }}
+                margin={{
+                  top: 10,
+                  right: 20,
+                  left: 0,
+                  bottom: 5,
+                }}
               >
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
@@ -485,24 +531,28 @@ export default function Analytics({ data, loading, error }) {
                   minTickGap={25}
                 />
                 <YAxis />
-                <Tooltip
-                  content={<WeightTooltip />}
-                />
+                <Tooltip content={<WeightTooltip />} />
                 <Legend />
 
-                {weightChart.animalSeries.map((animal, index) => (
-                  <Line
-                    key={animal.key}
-                    type="monotone"
-                    dataKey={animal.key}
-                    name={animal.name}
-                    stroke={WEIGHT_COLORS[index % WEIGHT_COLORS.length]}
-                    strokeWidth={2.5}
-                    connectNulls
-                    dot={{ r: 4 }}
-                    activeDot={{ r: 6 }}
-                  />
-                ))}
+                {weightChart.animalSeries.map(
+                  (animal, index) => (
+                    <Line
+                      key={animal.key}
+                      type="monotone"
+                      dataKey={animal.key}
+                      name={animal.name}
+                      stroke={
+                        WEIGHT_COLORS[
+                          index % WEIGHT_COLORS.length
+                        ]
+                      }
+                      strokeWidth={2.5}
+                      connectNulls
+                      dot={{ r: 4 }}
+                      activeDot={{ r: 6 }}
+                    />
+                  )
+                )}
               </LineChart>
             </ResponsiveContainer>
           ) : (
@@ -512,9 +562,12 @@ export default function Analytics({ data, loading, error }) {
           )}
         </section>
 
+        {/* Использование кормов */}
         <section className="analytics-chart-card">
           <h3>Использование кормов</h3>
-          <p>Суммарное количество по видам кормов, кг</p>
+          <p>
+            Суммарное количество по видам кормов, кг
+          </p>
 
           {feedingByFeed.length ? (
             <ResponsiveContainer width="100%" height={280}>
@@ -538,6 +591,7 @@ export default function Analytics({ data, loading, error }) {
           )}
         </section>
 
+        {/* Поголовье */}
         <section className="analytics-chart-card">
           <h3>Поголовье по статусам</h3>
           <p>Распределение животных на ферме</p>
@@ -563,30 +617,39 @@ export default function Analytics({ data, loading, error }) {
                       />
                     ))}
                   </Pie>
+
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} животных`,
                       name,
                     ]}
                   />
+
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
 
               <div className="analytics-status-list">
                 {animalsByStatus.map((item, index) => (
-                  <div className="analytics-status-item" key={item.name}>
+                  <div
+                    className="analytics-status-item"
+                    key={item.name}
+                  >
                     <span
                       className="analytics-status-dot"
                       style={{
                         background: COLORS[index % COLORS.length],
                       }}
                     />
+
                     <span>{item.name}</span>
                     <strong>{item.value}</strong>
+
                     <small>
                       {animals.length
-                        ? ((item.value / animals.length) * 100).toFixed(1)
+                        ? (
+                            (item.value / animals.length) * 100
+                          ).toFixed(1)
                         : '0.0'}%
                     </small>
                   </div>
@@ -601,6 +664,7 @@ export default function Analytics({ data, loading, error }) {
         </section>
       </div>
 
+      {/* Воспроизводство */}
       <section className="analytics-summary">
         <h3>Воспроизводство за период</h3>
 

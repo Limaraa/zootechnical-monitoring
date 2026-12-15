@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { API_URL, getList, getErrorMessage } from '../services/api'
 
 const emptyForm = {
@@ -26,7 +26,7 @@ export default function Users({ token, currentUser }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
-  async function loadUsers() {
+  const loadUsers = useCallback(async () => {
     setLoading(true)
     setError('')
 
@@ -51,11 +51,17 @@ export default function Users({ token, currentUser }) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [token])
 
   useEffect(() => {
-    loadUsers()
-  }, [token])
+    if (!token) return
+
+    const timer = setTimeout(() => {
+      loadUsers()
+    }, 0)
+
+    return () => clearTimeout(timer)
+  }, [token, loadUsers])
 
   function openCreateForm() {
     setForm(emptyForm)

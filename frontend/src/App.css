@@ -488,6 +488,7 @@ tbody tr:hover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px 26px;
+  margin: 0 0;
   padding: 30px;
   background: white;
   border: 1px solid #e8eee9;
@@ -2116,4 +2117,220 @@ a:focus-visible {
 .form-actions button:first-child {
   color: white;
   background: #34794a;
+}
+
+
+
+.record-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  width: 100%;
+}
+
+.record-form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #edf1ed;
+  color: #26352d;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.record-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: #526156;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.record-form input,
+.record-form select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #dfe7df;
+  border-radius: 8px;
+  background: #fbfcfb;
+  color: #26352d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.record-form input:focus,
+.record-form select:focus {
+  border-color: #43885a;
+  box-shadow: 0 0 0 3px rgba(67, 136, 90, 0.1);
+}
+
+.record-form input:disabled {
+  background: #f0f3f0;
+  color: #87938a;
+  cursor: not-allowed;
+}
+
+.record-form .error-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.record-form .form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #edf1ed;
+}
+
+.record-form .form-actions button {
+  min-width: 145px;
+  min-height: 42px;
+  margin: 0;
+}
+
+
+/* Форма управления пользователями */
+
+.users-management .record-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  width: 100%;
+  margin: 0;
+  padding: 24px 26px 26px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.users-management .record-form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf1ed;
+  color: #26352d;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.users-management .record-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  color: #526156;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.users-management .record-form input,
+.users-management .record-form select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #dfe7df;
+  border-radius: 8px;
+  background: #fbfcfb;
+  color: #26352d;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.users-management .record-form input:focus,
+.users-management .record-form select:focus {
+  border-color: #43885a;
+  box-shadow: 0 0 0 3px rgba(67, 136, 90, 0.1);
+}
+
+.users-management .record-form input:disabled {
+  background: #f0f3f0;
+  color: #87938a;
+  cursor: not-allowed;
+}
+
+.users-management .record-form .error-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.users-management .record-form .form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid #edf1ed;
+}
+
+.users-management .record-form .form-actions > button {
+  flex: 0 0 170px;
+  width: 170px;
+  min-width: 170px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 15px;
+  border-radius: 8px;
+}
+
+.users-management .record-form .form-actions .login-button {
+  color: white;
+  background: #34794a;
+}
+
+.users-management .record-form .form-actions .login-button:hover {
+  background: #28643b;
+}
+
+.users-management .record-form .form-actions .logout-button {
+  color: #66746a;
+  background: #f0f4f0;
+}
+
+.users-management .record-form .form-actions .logout-button:hover {
+  background: #e5ece6;
+}
+
+@media (max-width: 650px) {
+  .users-management .record-form {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 20px;
+  }
+
+  .users-management .record-form h3,
+  .users-management .record-form .error-message,
+  .users-management .record-form .form-actions {
+    grid-column: 1;
+  }
+
+  .users-management .record-form .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .users-management .record-form .form-actions > button {
+    flex: 0 0 44px;
+    width: 100%;
+    min-width: 0;
+  }
 }

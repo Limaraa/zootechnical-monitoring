@@ -48,7 +48,9 @@ const columns = {
 }
 
 function getAnimalName(id, animals) {
-  const animal = animals.find((item) => item.id === Number(id))
+  const animal = animals.find(
+    (item) => item.id === Number(id)
+  )
 
   if (!animal) return `Животное №${id}`
 
@@ -322,6 +324,29 @@ export default function Reports({ data, loading, error }) {
         </button>
       </section>
 
+      {/* Кнопки экспорта находятся над таблицей */}
+      <div className="reports-actions">
+        <button
+          type="button"
+          className="login-button"
+          onClick={exportExcel}
+          disabled={!report.length}
+        >
+          <span>↓</span> Скачать Excel
+        </button>
+
+        <button
+          type="button"
+          className="reports-pdf-button"
+          onClick={exportPdf}
+          disabled={!report.length || pdfGenerating}
+        >
+          {pdfGenerating
+            ? 'Формирование PDF...'
+            : '↓ Скачать PDF'}
+        </button>
+      </div>
+
       <section
         className="reports-document"
         id="report-document"
@@ -380,28 +405,6 @@ export default function Reports({ data, loading, error }) {
           </p>
         )}
       </section>
-
-      <div className="reports-actions">
-        <button
-          type="button"
-          className="login-button"
-          onClick={exportExcel}
-          disabled={!report.length}
-        >
-          <span>↓</span> Скачать Excel
-        </button>
-
-        <button
-          type="button"
-          className="reports-pdf-button"
-          onClick={exportPdf}
-          disabled={!report.length || pdfGenerating}
-        >
-          {pdfGenerating
-            ? 'Формирование PDF...'
-            : '↓ Скачать PDF'}
-        </button>
-      </div>
     </div>
   )
 }

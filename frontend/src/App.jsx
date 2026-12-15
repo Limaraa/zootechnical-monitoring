@@ -22,6 +22,7 @@ import ReproductionForm from './components/ReproductionForm'
 import WeightRecordForm from './components/WeightRecordForm'
 import RationForm from './components/RationForm'
 
+import WeightComparison from './components/WeightComparison'
 import Analytics from './components/Analytics'
 import Reports from './components/Reports'
 import { loadAnalyticsData } from './services/analyticsApi'
@@ -365,6 +366,110 @@ function App() {
                 </div>
               </div>
 
+              {activeSection === 'weight-records' && (
+                <WeightComparison
+                  animals={recordsData.animals}
+                  weightRecords={recordsData.allWeightRecords}
+                />
+              )}
+
+              {forms.showForm && (
+                <div className="standalone-form">
+                {activeSection === 'animals' && (
+                  <AnimalForm
+                    animalForm={forms.animalForm}
+                    handleAnimalFormChange={forms.handleAnimalFormChange}
+                    saveAnimal={actions.saveAnimal}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+
+                {activeSection === 'feeds' && (
+                  <FeedForm
+                    feedForm={forms.feedForm}
+                    handleFeedFormChange={forms.handleFeedFormChange}
+                    saveFeed={actions.saveFeed}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+
+                {activeSection === 'rations' && (
+                  <RationForm
+                    rationForm={forms.rationForm}
+                    feeds={recordsData.feeds}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    handleRationFormChange={forms.handleRationFormChange}
+                    handleRationItemChange={forms.handleRationItemChange}
+                    addRationItem={forms.addRationItem}
+                    removeRationItem={forms.removeRationItem}
+                    saveRation={actions.saveRation}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+
+                {activeSection === 'feedings' && (
+                  <FeedingForm
+                    feedingForm={forms.feedingForm}
+                    animals={recordsData.animals}
+                    feeds={recordsData.feeds}
+                    handleFeedingFormChange={forms.handleFeedingFormChange}
+                    saveFeeding={actions.saveFeeding}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+
+                {activeSection === 'milk-records' && (
+                  <MilkRecordForm
+                    milkRecordForm={forms.milkRecordForm}
+                    animals={recordsData.animals}
+                    handleMilkRecordFormChange={forms.handleMilkRecordFormChange}
+                    saveMilkRecord={actions.saveMilkRecord}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+
+                {activeSection === 'reproduction' && (
+                  <ReproductionForm
+                    reproductionForm={forms.reproductionForm}
+                    animals={recordsData.animals}
+                    handleReproductionFormChange={forms.handleReproductionFormChange}
+                    saveReproduction={actions.saveReproduction}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+
+                {activeSection === 'weight-records' && (
+                  <WeightRecordForm
+                    weightRecordForm={forms.weightRecordForm}
+                    animals={recordsData.animals}
+                    handleWeightRecordFormChange={forms.handleWeightRecordFormChange}
+                    saveWeightRecord={actions.saveWeightRecord}
+                    editingId={forms.editingId}
+                    formError={forms.formError}
+                    saving={saving}
+                    closeForm={forms.closeForm}
+                  />
+                )}
+                </div>
+              )}
+
               <section className="data-card">
                 <div className="card-heading">
                   <div>
@@ -442,99 +547,6 @@ function App() {
                   </div>
                 )}
 
-                {forms.showForm && activeSection === 'animals' && (
-                  <AnimalForm
-                    animalForm={forms.animalForm}
-                    handleAnimalFormChange={forms.handleAnimalFormChange}
-                    saveAnimal={actions.saveAnimal}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
-                {forms.showForm && activeSection === 'feeds' && (
-                  <FeedForm
-                    feedForm={forms.feedForm}
-                    handleFeedFormChange={forms.handleFeedFormChange}
-                    saveFeed={actions.saveFeed}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
-                {forms.showForm && activeSection === 'rations' && (
-                  <RationForm
-                    rationForm={forms.rationForm}
-                    feeds={recordsData.feeds}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    handleRationFormChange={forms.handleRationFormChange}
-                    handleRationItemChange={forms.handleRationItemChange}
-                    addRationItem={forms.addRationItem}
-                    removeRationItem={forms.removeRationItem}
-                    saveRation={actions.saveRation}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
-                {forms.showForm && activeSection === 'feedings' && (
-                  <FeedingForm
-                    feedingForm={forms.feedingForm}
-                    animals={recordsData.animals}
-                    feeds={recordsData.feeds}
-                    handleFeedingFormChange={forms.handleFeedingFormChange}
-                    saveFeeding={actions.saveFeeding}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
-                {forms.showForm && activeSection === 'milk-records' && (
-                  <MilkRecordForm
-                    milkRecordForm={forms.milkRecordForm}
-                    animals={recordsData.animals}
-                    handleMilkRecordFormChange={forms.handleMilkRecordFormChange}
-                    saveMilkRecord={actions.saveMilkRecord}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
-                {forms.showForm && activeSection === 'reproduction' && (
-                  <ReproductionForm
-                    reproductionForm={forms.reproductionForm}
-                    animals={recordsData.animals}
-                    handleReproductionFormChange={forms.handleReproductionFormChange}
-                    saveReproduction={actions.saveReproduction}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
-                {forms.showForm && activeSection === 'weight-records' && (
-                  <WeightRecordForm
-                    weightRecordForm={forms.weightRecordForm}
-                    animals={recordsData.animals}
-                    handleWeightRecordFormChange={forms.handleWeightRecordFormChange}
-                    saveWeightRecord={actions.saveWeightRecord}
-                    editingId={forms.editingId}
-                    formError={forms.formError}
-                    saving={saving}
-                    closeForm={forms.closeForm}
-                  />
-                )}
-
                 <DataTable
                   activeSection={activeSection}
                   role={auth.role}
@@ -565,6 +577,8 @@ function App() {
                   deleteRation={actions.deleteRation}
                 />
               </section>
+
+
             </>
           )}
         </section>
