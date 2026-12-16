@@ -2334,3 +2334,122 @@ a:focus-visible {
     min-width: 0;
   }
 }
+
+
+/* Индивидуальная молочная продуктивность */
+
+.individual-milk-card {
+  padding: 26px;
+  overflow: hidden;
+}
+
+.individual-milk-card .individual-milk-filter {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 20px;
+  width: min(100%, 620px);
+  margin: 20px auto 26px;
+  padding: 20px 24px;
+  background: #fbfcfb;
+  border: 1px solid #e6ece6;
+  border-radius: 14px;
+}
+
+.individual-milk-card .individual-milk-filter label {
+  display: flex;
+  flex: 0 1 210px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 210px;
+  min-width: 0;
+  color: #526156;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.individual-milk-card .individual-milk-filter select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 34px 10px 12px;
+  border: 1px solid #dfe7df;
+  border-radius: 9px;
+  background-color: #fff;
+  color: #26352d;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.individual-milk-card .individual-milk-filter select:hover {
+  border-color: #a9c5ae;
+}
+
+.individual-milk-card .individual-milk-filter select:focus {
+  border-color: #43885a;
+  box-shadow: 0 0 0 3px rgba(67, 136, 90, 0.1);
+}
+
+.individual-milk-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.individual-milk-card .analytics-metric {
+  min-height: 130px;
+}
+
+.individual-milk-card .recharts-responsive-container {
+  margin: 8px 0 12px;
+}
+
+.individual-milk-card .analytics-table-wrapper {
+  margin-top: 12px;
+}
+
+.individual-milk-card .analytics-empty {
+  margin: 20px 0 12px;
+  padding: 32px 16px;
+  border: 1px dashed #e0e8e0;
+  border-radius: 12px;
+  background: #fafcfa;
+  color: #78867c;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .individual-milk-card {
+    padding: 18px;
+  }
+
+  .individual-milk-card .individual-milk-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .individual-milk-card .individual-milk-filter label {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .individual-milk-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+.individual-milk-card .individual-milk-filter label:first-child {
+  flex: 0 1 250px;
+  width: 250px;
+}
+
+.individual-milk-card .individual-milk-filter label:last-child {
+  flex: 0 1 170px;
+  width: 170px;
+}

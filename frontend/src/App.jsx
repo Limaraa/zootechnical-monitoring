@@ -330,6 +330,7 @@ function App() {
                       data={analyticsData}
                       loading={analyticsLoading}
                       error={analyticsError}
+                      token={auth.token}
                     />
                   )}
 

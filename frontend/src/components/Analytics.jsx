@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { loadMilkAnalytics } from '../services/analyticsApi'
 import {
   ResponsiveContainer,
   BarChart,
@@ -48,7 +49,7 @@ const WEIGHT_COLORS = [
 function getAnimal(data, id) {
   if (id && typeof id === 'object') return id
 
-  return data.animals.find(
+  return (data.animals ?? []).find(
     (animal) => animal.id === Number(id)
   )
 }
@@ -64,6 +65,8 @@ function getAnimalLabel(data, id) {
 }
 
 function formatMonth(value) {
+  if (!value) return ''
+
   const [year, month] = value.split('-')
 
   return new Date(Number(year), Number(month) - 1)
@@ -149,9 +152,16 @@ function StatusLabel({
   )
 }
 
-export default function Analytics({ data, loading, error }) {
+export default function Analytics({ data, loading, error, token }) {
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
+
+  // Индивидуальная молочная аналитика
+  const [selectedMilkAnimal, setSelectedMilkAnimal] = useState('')
+  const [selectedMilkYear, setSelectedMilkYear] = useState('2026')
+  const [individualMilkData, setIndividualMilkData] = useState([])
+  const [individualMilkLoading, setIndividualMilkLoading] = useState(false)
+  const [individualMilkError, setIndividualMilkError] = useState('')
 
   const animals = data.animals ?? EMPTY_ARRAY
   const milkRecords = data.milkRecords ?? EMPTY_ARRAY
@@ -159,6 +169,49 @@ export default function Analytics({ data, loading, error }) {
   const feedingRecords = data.feedings ?? EMPTY_ARRAY
   const reproductionRecords = data.reproduction ?? EMPTY_ARRAY
   const feeds = data.feeds ?? EMPTY_ARRAY
+
+  // Загрузка месячной молочной продуктивности выбранного животного
+  useEffect(() => {
+    // Если животное не выбрано или нет токена, запрос не выполняется.
+    // Состояние очищается непосредственно в обработчике выбора животного.
+    if (!selectedMilkAnimal || !token) return
+
+    let cancelled = false
+
+    async function loadData() {
+      setIndividualMilkLoading(true)
+      setIndividualMilkError('')
+
+      try {
+        const result = await loadMilkAnalytics(
+          token,
+          selectedMilkAnimal,
+          selectedMilkYear
+        )
+
+        if (!cancelled) {
+          setIndividualMilkData(
+            Array.isArray(result) ? result : []
+          )
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setIndividualMilkError(err.message)
+          setIndividualMilkData([])
+        }
+      } finally {
+        if (!cancelled) {
+          setIndividualMilkLoading(false)
+        }
+      }
+    }
+
+    loadData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [selectedMilkAnimal, selectedMilkYear, token])
 
   const filtered = useMemo(() => {
     const inPeriod = (date) =>
@@ -367,6 +420,11 @@ export default function Analytics({ data, loading, error }) {
     0
   )
 
+  const individualMilkTotal = individualMilkData.reduce(
+    (sum, item) => sum + Number(item.monthly_yield || 0),
+    0
+  )
+
   if (loading) {
     return (
       <div className="data-card">
@@ -476,6 +534,132 @@ export default function Analytics({ data, loading, error }) {
           description={`${filtered.feedings.length} записей кормления`}
         />
       </div>
+
+      {/* Индивидуальная молочная продуктивность */}
+      <section className="analytics-chart-card individual-milk-card">
+        <h3>Молочная продуктивность отдельного животного</h3>
+        <p>Месячная динамика надоев выбранного животного</p>
+
+        <div className="analytics-date-filter individual-milk-filter">
+          <label>
+            Животное
+            <select
+              value={selectedMilkAnimal}
+              onChange={(event) => {
+                setSelectedMilkAnimal(event.target.value)
+                setIndividualMilkData([])
+                setIndividualMilkError('')
+                setIndividualMilkLoading(false)
+              }}
+            >
+              <option value="">Выберите животное</option>
+
+              {animals.map((animal) => (
+                <option key={animal.id} value={animal.id}>
+                  {animal.ear_tag} — {animal.name || 'Без клички'}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Год
+            <select
+              value={selectedMilkYear}
+              onChange={(event) =>
+                setSelectedMilkYear(event.target.value)
+              }
+            >
+              {Array.from({ length: 7 }, (_, index) => {
+                const year = 2024 + index
+
+                return (
+                  <option key={year} value={String(year)}>
+                    {year}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+        </div>
+
+        {individualMilkLoading && (
+          <p>Загрузка молочной продуктивности...</p>
+        )}
+
+        {individualMilkError && (
+          <div className="error-message">
+            {individualMilkError}
+          </div>
+        )}
+
+        {!individualMilkLoading &&
+          !individualMilkError &&
+          selectedMilkAnimal &&
+          individualMilkData.length > 0 && (
+            <>
+              <div className="analytics-metrics individual-milk-metrics">
+                <Metric
+                  title="Общий надой за год"
+                  value={`${individualMilkTotal.toFixed(2)} л`}
+                  description={`${selectedMilkYear} год`}
+                />
+
+                <Metric
+                  title="Количество записей"
+                  value={individualMilkData.reduce(
+                    (sum, item) =>
+                      sum + Number(item.records_count || 0),
+                    0
+                  )}
+                  description="Записей молочной продуктивности"
+                />
+              </div>
+
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={individualMilkData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="month"
+                    tickFormatter={formatMonth}
+                  />
+                  <YAxis />
+                  <Tooltip
+                    labelFormatter={formatMonth}
+                    formatter={(value) => [
+                      `${Number(value).toFixed(2)} л`,
+                      'Месячный надой',
+                    ]}
+                  />
+                  <Legend />
+                  <Bar
+                    dataKey="monthly_yield"
+                    name="Месячный надой, л"
+                    fill="#34794a"
+                    radius={[6, 6, 0, 0]}
+                    maxBarSize={72}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+
+            </>
+          )}
+
+        {!individualMilkLoading &&
+          !individualMilkError &&
+          selectedMilkAnimal &&
+          individualMilkData.length === 0 && (
+            <p className="analytics-empty">
+              Нет записей о молочной продуктивности за выбранный год.
+            </p>
+          )}
+
+        {!selectedMilkAnimal && (
+          <p className="analytics-empty">
+            Выберите животное для просмотра показателей.
+          </p>
+        )}
+      </section>
 
       <div className="analytics-grid">
         {/* Молочная продуктивность */}

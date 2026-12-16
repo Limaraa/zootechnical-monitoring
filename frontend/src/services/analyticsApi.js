@@ -41,3 +41,28 @@ export async function loadAnalyticsData(token) {
     weightRecords: responses[6],
   }
 }
+
+// Загрузка месячной молочной продуктивности отдельного животного
+export async function loadMilkAnalytics(token, animalId, year) {
+  const params = new URLSearchParams({
+    animal: String(animalId),
+    year: String(year),
+  })
+
+  const response = await fetch(
+    `${API_URL}analytics/milk/?${params.toString()}`,
+    {
+      headers: {
+        Authorization: `Token ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      `Не удалось загрузить молочную аналитику: ${response.status}`
+    )
+  }
+
+  return response.json()
+}

@@ -1,7 +1,7 @@
 Table Animal {
   id integer [pk, increment]
   ear_tag varchar(50) [not null, unique]
-  name varchar(100)
+  name varchar(100) [not null]
   breed varchar(100) [not null]
   birth_date date [not null]
   sex varchar(20) [not null]
@@ -11,7 +11,25 @@ Table Animal {
 Table Feed {
   id integer [pk, increment]
   name varchar(100) [not null]
-  feed_type varchar(50) [not null]
+  feed_type varchar(100) [not null]
+}
+
+Table Ration {
+  id integer [pk, increment]
+  name varchar(150) [not null, unique]
+  description text [not null]
+  created_at datetime [not null]
+}
+
+Table RationItem {
+  id integer [pk, increment]
+  ration_id integer [not null]
+  feed_id integer [not null]
+  quantity decimal(10,2) [not null]
+
+  indexes {
+    (ration_id, feed_id) [unique]
+  }
 }
 
 Table Feeding {
@@ -41,18 +59,24 @@ Table Reproduction {
   animal_id integer [not null]
   event_type varchar(20) [not null]
   event_date date [not null]
-  result varchar(100)
+  result varchar(255) [not null]
 }
 
 Table WeightRecord {
   id integer [pk, increment]
   animal_id integer [not null]
   weight_date date [not null]
-  weight decimal(10,2) [not null]
+  weight decimal(7,2) [not null]
 }
 
 Ref: Animal.id < Feeding.animal_id
 Ref: Feed.id < Feeding.feed_id
+
 Ref: Animal.id < MilkRecord.animal_id
+
 Ref: Animal.id < Reproduction.animal_id
+
 Ref: Animal.id < WeightRecord.animal_id
+
+Ref: Ration.id < RationItem.ration_id
+Ref: Feed.id < RationItem.feed_id
